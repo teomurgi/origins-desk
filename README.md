@@ -40,7 +40,7 @@ Open your collection in Origins TCG once so the game caches the catalog and inve
 
 ### Windows 10 and 11 (x64)
 
-**Prebuilt:** Open a successful [Windows build](https://github.com/teomurgi/origins-desk/actions/workflows/windows.yml), download `origins-desk-windows-x64` from **Artifacts**, unzip it and run `origins-desk.exe`. GitHub requires sign-in for artifact downloads.
+**Prebuilt:** Download `origins-desk-<version>-windows-x64.zip` from the [latest release](https://github.com/teomurgi/origins-desk/releases/latest), unzip it and run `origins-desk.exe`. The executable is unsigned, so Windows may show a SmartScreen prompt.
 
 **From source:** Install [Rust 1.90+](https://rustup.rs/) with the default MSVC toolchain and Visual Studio Build Tools with **Desktop development with C++** and the Windows SDK. Run in PowerShell from the project directory:
 
@@ -53,7 +53,14 @@ SQLite, fonts and UI assets are bundled in the executable.
 
 ### macOS
 
-Install the Xcode Command Line Tools and [Rust 1.90+](https://rustup.rs/). Run from the project directory:
+**Prebuilt:** Download `origins-desk-<version>-macos-universal.zip` from the [latest release](https://github.com/teomurgi/origins-desk/releases/latest) and unzip it. The universal app runs on Apple silicon and Intel Macs. It is ad-hoc signed rather than Apple-notarized, so remove the download quarantine before first launch:
+
+```sh
+xattr -dr com.apple.quarantine "Origins Desk.app"
+open "Origins Desk.app"
+```
+
+**From source:** Install the Xcode Command Line Tools and [Rust 1.90+](https://rustup.rs/). Run from the project directory:
 
 ```sh
 zsh build.command
@@ -112,6 +119,17 @@ Use the keys and IDs returned by searches for detail lookups. Only `current_view
 If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app, artwork script or MCP server. The logging toggle edits the `MatchLog` section of the game’s `CompanionFiles.ini`.
 
 </details>
+
+## Releases
+
+GitHub Actions builds and tests both platforms on pushes and pull requests. To publish a version, set the same version in `Cargo.toml`, commit the change, then tag and push that commit:
+
+```sh
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
+```
+
+The tag must match `Cargo.toml`. When the macOS and Windows builds pass, GitHub creates a release containing both platform ZIPs, each with `origins-desk.exe` or `Origins Desk.app` and `prepare_art.py`, plus `SHA256SUMS.txt`. The first release is `v0.1.0`.
 
 ## Copyright and fan project notice
 

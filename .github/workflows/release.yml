@@ -1,0 +1,175 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    name: macOS universal
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          manifest_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=$manifest_version
+          fi
+          if [ -z "$version" ] || [ "$version" != "$manifest_version" ]; then
+            echo "Tag version '$version' does not match Cargo.toml version '$manifest_version'." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust targets
+        run: |
+          rustup toolchain install 1.90 --profile minimal \
+            --target aarch64-apple-darwin \
+            --target x86_64-apple-darwin
+          rustup default 1.90
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build universal app
+        env:
+          ORIGINS_DESK_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cargo build --locked --release --target aarch64-apple-darwin
+          cargo build --locked --release --target x86_64-apple-darwin
+          lipo -create \
+            target/aarch64-apple-darwin/release/origins-desk \
+            target/x86_64-apple-darwin/release/origins-desk \
+            -output target/release/origins-desk
+          chmod +x target/release/origins-desk
+          ORIGINS_DESK_BINARY="$PWD/target/release/origins-desk" zsh build.command
+
+      - name: Verify app
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          lipo -info target/release/origins-desk | grep -q 'x86_64'
+          lipo -info target/release/origins-desk | grep -q 'arm64'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' 'Origins Desk.app/Contents/Info.plist')" = "$VERSION"
+          codesign --verify --deep --strict 'Origins Desk.app'
+
+      - name: Package macOS release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          package_dir="$RUNNER_TEMP/origins-desk-$VERSION-macos-universal"
+          mkdir -p "$package_dir"
+          ditto 'Origins Desk.app' "$package_dir/Origins Desk.app"
+          cp prepare_art.py "$package_dir/"
+          ditto -c -k --keepParent "$package_dir" "origins-desk-$VERSION-macos-universal.zip"
+          unzip -l "origins-desk-$VERSION-macos-universal.zip" | grep -E 'Origins Desk.app/Contents/MacOS/origins-desk|prepare_art.py'
+
+      - name: Upload macOS release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: origins-desk-${{ steps.version.outputs.version }}-macos-universal
+          path: origins-desk-${{ steps.version.outputs.version }}-macos-universal.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          $manifestVersion = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            $version = $manifestVersion
+          }
+          if (-not $version -or $version -ne $manifestVersion) {
+            throw "Tag version '$version' does not match Cargo.toml version '$manifestVersion'."
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.90 --profile minimal
+          rustup default 1.90
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build executable
+        run: .\build.cmd
+
+      - name: Verify executable
+        run: |
+          if (-not (Test-Path 'target\release\origins-desk.exe')) { throw 'Windows executable was not created.' }
+
+      - name: Package Windows release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: pwsh
+        run: |
+          $packageDir = Join-Path $env:RUNNER_TEMP "origins-desk-$env:VERSION-windows-x64"
+          New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
+          Copy-Item 'target\release\origins-desk.exe' $packageDir
+          Copy-Item 'prepare_art.py' $packageDir
+          Compress-Archive -Path $packageDir -DestinationPath "origins-desk-$env:VERSION-windows-x64.zip"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "origins-desk-$env:VERSION-windows-x64.zip")).Entries.FullName
+
+      - name: Upload Windows release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: origins-desk-${{ steps.version.outputs.version }}-windows-x64
+          path: origins-desk-${{ steps.version.outputs.version }}-windows-x64.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: [macos, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create checksums and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd release-assets
+          sha256sum origins-desk-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" ./* --clobber
