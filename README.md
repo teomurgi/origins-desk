@@ -1,62 +1,116 @@
 # Origins Desk
 
-A Windows and macOS companion for Origins TCG. Browse your collection, build decks, and review logged matches using game data stored on your computer.
+**Find the missing card. Build the deck. See what happened in lane three.**
 
-## Build and run
+Origins Desk is an unofficial desktop companion for **Origins TCG** on Windows and macOS. It reads your local collection, saved decks and match logs. No account or manual card entry required.
 
-Install [Rust 1.90 or later](https://rustup.rs/) with Cargo. Open your collection in Origins TCG at least once so the game caches its catalog and your inventory.
+[Get started](#get-started) · [Decks](#read-the-curve) · [Builder](#find-the-last-two-copies) · [Matches](#what-happened-in-lane-three) · [MCP](#ask-your-deck-a-question)
+
+![Cards gallery with full card text, collection progress by rarity and Aladdin’s variants and saved decks](docs/screenshots/cards.png)
+
+Search for an ability like `discard`, set a mana ceiling and choose **Owned**. You can read the cards side by side, switch to a list to compare stats, or pick a card to see which decks use it.
+
+## Read the curve
+
+The **Decks** tab puts the mana curve, stats and ability text on one screen. Spot a gap? Choose **Build a copy** to try a change without touching your in-game deck.
+
+![Legion’s mana curve and 13 slots, with mana, power, health and abilities shown side by side](docs/screenshots/decks.png)
+
+## Find the last two copies
+
+The Legion draft below is at **23/25**. It already has its Legendary, so one more base card fills both remaining spaces. Search `on reveal` in **Builder** to compare candidates while the deck stays in view.
+
+![Builder showing On Reveal cards next to a Legion draft with one base slot left](docs/screenshots/builder.png)
+
+A complete deck has one Legendary and 12 distinct base cards, two copies each. Save as many local drafts as you like. When you’re ready, choose **Copy deck code** in Builder or Decks, then **Import** in Origins TCG.
+
+## What happened in lane three?
+
+**Matches** shows each reveal in order, who played it and which location was in that lane. Hover over a location to read its effect. If a location changed mid-game, earlier plays keep the original location. Cards played before a location turned face up are marked **Unrevealed**.
+
+![Match timeline showing both players’ reveals, locations and card abilities alongside the starting deck](docs/screenshots/matches.png)
+
+Enable **match logging** in Matches, restart Origins TCG and finish a game. Records follow the starting card list, so renaming a deck won’t split its results. Win rates count only wins and losses in available logs.
+
+*Screenshots show the native app with example decks and anonymized match dates.*
+
+## Get started
+
+Open your collection in Origins TCG once so the game caches the catalog and inventory. Then choose a build below. To get the illustrated gallery shown above, follow [Add card artwork](#add-card-artwork).
 
 ### Windows 10 and 11 (x64)
 
-Install Visual Studio Build Tools with **Desktop development with C++**, including the Windows SDK. Use the default MSVC Rust toolchain. In PowerShell from the project directory:
+**Prebuilt:** Open a successful [Windows build](https://github.com/teomurgi/origins-desk/actions/workflows/windows.yml), download `origins-desk-windows-x64` from **Artifacts**, unzip it and run `origins-desk.exe`. GitHub requires sign-in for artifact downloads.
+
+**From source:** Install [Rust 1.90+](https://rustup.rs/) with the default MSVC toolchain and Visual Studio Build Tools with **Desktop development with C++** and the Windows SDK. Run in PowerShell from the project directory:
 
 ```powershell
 .\build.cmd
 .\target\release\origins-desk.exe
 ```
 
-The executable includes SQLite, fonts and UI assets. You can move it out of the build directory. The Windows GitHub Actions workflow also builds the executable and uploads it as an artifact after the tests pass.
+SQLite, fonts and UI assets are bundled in the executable.
 
 ### macOS
 
-Install the Xcode Command Line Tools, then run:
+Install the Xcode Command Line Tools and [Rust 1.90+](https://rustup.rs/). Run from the project directory:
 
 ```sh
 zsh build.command
 open "Origins Desk.app"
 ```
 
-The build script creates an ad-hoc signed app in the project directory.
+The script creates an ad-hoc signed app in the project directory. For development on either platform, use `cargo run --locked` and `cargo test --locked`.
 
-### Development and optional artwork
+### Add card artwork
 
-On either platform, run `cargo run --locked` for development and `cargo test --locked` for tests.
+The list view works without artwork. To enable illustrated cards, install [uv](https://docs.astral.sh/uv/) and run this from the source directory:
 
-For card illustrations, install [uv](https://docs.astral.sh/uv/) and run `uv run prepare_art.py`. This downloads public renders for the active catalog without reading your inventory. Refresh Origins Desk afterward. Run the script again after game updates to fetch new artwork.
+```sh
+uv run prepare_art.py
+```
 
-## Using the app
+The script downloads public renders for the active card catalog without reading your inventory. Choose **Refresh** in Origins Desk afterward. Run the script again after game updates to fetch new cards.
 
-- **Cards:** Search by name or ability, filter by ownership and stats, and inspect variants. Hover over a compact card entry to see the full card.
-- **Decks:** Inspect saved game decks and their records. Choose **Copy deck code**, then use **Import** in Origins TCG. The code is not the deck's internal ID.
-- **Builder:** Start a draft or edit a copy of a game deck. A complete deck has one Legendary and 12 distinct base cards, with two copies of each base card. Saving a draft does not change the game deck.
-- **Matches:** Enable match logging, restart Origins TCG, then finish a game. Review reveals by round and hover over locations for their effects. Win rates count logged wins and losses only. Deck records match the starting card list, not the deck name.
+## Ask your deck a question
 
-## Local data
+Origins Desk includes a read-only [Model Context Protocol](https://modelcontextprotocol.io/) server. Connect an MCP client and try:
+
+> I have one slot left. Which On Reveal cards do I own that cost three mana or less and fit my current draft?
+
+> Compare my ranked record with this exact deck against games where my opponent revealed Watson. Show the sample sizes.
+
+<details>
+<summary><strong>Connect an MCP client and explore the nine tools</strong></summary>
+
+Configure a **stdio** server with the absolute executable path as the command and `--mcp` as its sole argument. No HTTP port is required.
+
+- **Windows:** `target\release\origins-desk.exe` or the extracted executable. Use forward slashes or escaped backslashes in JSON.
+- **macOS:** `Origins Desk.app/Contents/MacOS/origins-desk`. The included [.mcp.json](.mcp.json) uses this path relative to the project root.
+
+| Task | Tools |
+| --- | --- |
+| Check collection progress, logging and overall record | `overview` |
+| See the active tab, filters, selection and unsaved draft | `current_view` |
+| Find cards, inspect variants and request artwork | `search_cards`, `get_card` |
+| Inspect game decks and saved drafts | `search_decks`, `get_deck` |
+| Check a proposed list and generate an import code without saving | `analyze_deck` |
+| Filter by matchup or location and inspect individual reveals | `search_matches`, `get_match` |
+
+Use the keys and IDs returned by searches for detail lookups. Only `current_view` needs the desktop app open. Connect clients you trust with your collection, match history and unsaved edits.
+
+</details>
+
+<details>
+<summary><strong>Where your data lives</strong></summary>
 
 | Platform | Origins TCG game data | Origins Desk drafts, history and artwork |
 | --- | --- | --- |
 | Windows | `%USERPROFILE%\AppData\LocalLow\Koin Games\Origins TCG` | `%LOCALAPPDATA%\Origins Desk` |
 | macOS | `~/Library/Application Support/io.koingames.originstcg.game` | `~/Library/Application Support/Origins Desk` |
 
-If your game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app, artwork script or MCP server. The logging toggle edits the `MatchLog` section of the game's `CompanionFiles.ini`.
+If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app, artwork script or MCP server. The logging toggle edits the `MatchLog` section of the game’s `CompanionFiles.ini`.
 
-## MCP access
+</details>
 
-The app includes a read-only [Model Context Protocol](https://modelcontextprotocol.io/) server. Build the app first. Configure a **stdio** server with `--mcp` as its sole argument and the absolute path to the executable as its command. No HTTP port is required.
-
-- Windows: `target\release\origins-desk.exe`. For a JSON configuration, use forward slashes or escape each backslash as `\\`.
-- macOS: `Origins Desk.app/Contents/MacOS/origins-desk`. The included `.mcp.json` uses this path relative to the project root.
-
-Start with `overview`. Use `search_cards`, `search_decks`, or `search_matches`, then pass a returned key or ID to `get_card`, `get_deck`, or `get_match`. `analyze_deck` checks a proposed list of card keys and returns an import code for a complete deck without saving it.
-
-`current_view` requires the desktop app to be open. It includes the current selection, filters, and unsaved Builder draft. The other tools can read local data with the app closed. Only connect clients you trust with this information.
+Origins Desk is not affiliated with Koin Games. Origins TCG and its card artwork belong to their respective owners.
