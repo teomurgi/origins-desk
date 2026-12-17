@@ -2,7 +2,7 @@
 
 **Find the missing card. Build the deck. See what happened in lane three.**
 
-Origins Desk is an unofficial desktop companion for **Origins TCG** on Windows and macOS. It reads your local collection, saved decks and match logs. No account or manual card entry required.
+Origins Desk is an **unofficial, fan-made companion** for [Origins TCG](https://www.origins-tcg.com/) on Windows and macOS. It reads your local collection, saved decks and match logs. No account or manual card entry required.
 
 [Get started](#get-started) · [Decks](#read-the-curve) · [Builder](#find-the-last-two-copies) · [Matches](#what-happened-in-lane-three) · [MCP](#ask-your-deck-a-question)
 
@@ -113,4 +113,8 @@ If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory con
 
 </details>
 
-Origins Desk is not affiliated with Koin Games. Origins TCG and its card artwork belong to their respective owners.
+## Copyright and fan project notice
+
+The screenshots show the Origins Desk app. The card designs shown within them are © [Origins TCG](https://www.origins-tcg.com/).
+
+Origins Desk is an independent, unofficial fan project. It is not affiliated with, sponsored by or endorsed by Origins TCG or Koin Games.
