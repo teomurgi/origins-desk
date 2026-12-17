@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "origins-desk": {
+      "command": "./Origins Desk.app/Contents/MacOS/origins-desk",
+      "args": ["--mcp"]
+    }
+  }
+}

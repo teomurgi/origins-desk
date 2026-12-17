@@ -1,0 +1,11 @@
+/target/
+/Origins Desk.app/
+.DS_Store
+__pycache__/
+.venv/
+
+# Local UI previews, not bundled card assets
+/BlueKnight.png
+/CardStyles.png
+/Filtered.png
+/Gallery.png
