@@ -136,3 +136,7 @@ The tag must match `Cargo.toml`. When the macOS and Windows builds pass, GitHub 
 The screenshots show the Origins Desk app. The card designs shown within them are © [Origins TCG](https://www.origins-tcg.com/).
 
 Origins Desk is an independent, unofficial fan project. It is not affiliated with, sponsored by or endorsed by Origins TCG or Koin Games.
+
+## License
+
+The Origins Desk code is released under the [MIT License](LICENSE). This license does not cover Origins TCG cards, artwork, imagery or other third-party content, which remains subject to its owners’ rights.
