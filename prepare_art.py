@@ -6,6 +6,7 @@
 
 import io
 import json
+import os
 import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -13,8 +14,14 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
-support = Path.home() / "Library/Application Support"
-game = support / "io.koingames.originstcg.game"
+if os.name == "nt":
+    support = Path(os.environ["LOCALAPPDATA"])
+    game = Path.home() / "AppData/LocalLow/Koin Games/Origins TCG"
+else:
+    support = Path.home() / "Library/Application Support"
+    game = support / "io.koingames.originstcg.game"
+if os.getenv("ORIGINS_GAME_DIR"):
+    game = Path(os.environ["ORIGINS_GAME_DIR"])
 cache = support / "Origins Desk/Artwork"
 
 

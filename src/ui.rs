@@ -1084,10 +1084,10 @@ fn matches(app: &Desk) -> View<'_> {
             label(message),
             toggle,
             line(),
-            note("Only the MatchLog setting changes. Logs and match history stay on this Mac."),
+            note("Only the MatchLog setting changes. Logs and match history stay on this device."),
             column![
                 label("Import folder").font(BOLD),
-                figure("io.koingames.originstcg.game/MatchLog/")
+                figure(lib.root.join("MatchLog").display().to_string())
             ]
             .spacing(4)
         ]
@@ -1187,7 +1187,7 @@ pub fn view(app: &Desk) -> View<'_> {
             container(
                 column![
                     title("Library unavailable"),
-                    note("Open Origins TCG on this Mac, then refresh the library."),
+                    note("Open your collection in Origins TCG, then refresh the library."),
                     primary("Refresh library", Msg::Refresh)
                 ]
                 .spacing(12),

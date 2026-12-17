@@ -210,7 +210,7 @@ fn connect(path: &Path) -> Result<Connection> {
 }
 
 pub(crate) fn saved_drafts() -> Result<Vec<Saved>> {
-    let path = data::app_support()?.join("Origins Desk/deck-drafts.sqlite3");
+    let path = data::storage_dir()?.join("deck-drafts.sqlite3");
     if !path.try_exists()? {
         return Ok(Vec::new());
     }
@@ -256,7 +256,7 @@ pub(crate) struct Builder {
 impl Builder {
     fn open_store(&mut self) -> Result<()> {
         if self.conn.is_none() {
-            let dir = data::app_support()?.join("Origins Desk");
+            let dir = data::storage_dir()?;
             fs::create_dir_all(&dir)?;
             let conn = connect(&dir.join("deck-drafts.sqlite3"))?;
             self.saved = read_saved(&conn)?;
@@ -335,7 +335,7 @@ impl Builder {
                         },
                     );
                 }
-                self.feedback = Some((true, "Draft saved on this Mac.".into()));
+                self.feedback = Some((true, "Draft saved locally.".into()));
             }
             Edit::CopyList => {
                 self.feedback = Some((true, "Deck list copied as text.".into()));

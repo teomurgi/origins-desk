@@ -132,7 +132,7 @@ fn property<'a>(item: &'a Value, key: &str) -> Option<&'a str> {
         .as_str()
 }
 
-pub fn collection(root: &Path) -> Result<Library> {
+fn collection(root: &Path, storage: &Path) -> Result<Library> {
     let mut variants = BTreeMap::<String, Vec<String>>::new();
     let mut decks = vec![];
     let inv = inventory(root)?;
@@ -181,7 +181,7 @@ pub fn collection(root: &Path) -> Result<Library> {
         .filter(|p| p.is_dir())
         .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
         .context("No game card catalog found")?;
-    let artwork = root.with_file_name("Origins Desk").join("Artwork");
+    let artwork = storage.join("Artwork");
     let mut cards = vec![];
     for file in list(&catalog, 0)? {
         if file.extension().is_none_or(|x| x != "json") {
@@ -237,22 +237,48 @@ fn cached_image(dir: &Path, key: &str, suffix: &str) -> Option<PathBuf> {
     file.is_file().then_some(file)
 }
 
-pub(crate) fn app_support() -> Result<PathBuf> {
-    Ok(
-        PathBuf::from(env::var_os("HOME").context("Missing home directory")?)
-            .join("Library/Application Support"),
-    )
+pub(crate) fn storage_dir() -> Result<PathBuf> {
+    #[cfg(windows)]
+    let base = PathBuf::from(env::var_os("LOCALAPPDATA").context("Missing LOCALAPPDATA")?);
+    #[cfg(not(windows))]
+    let base = PathBuf::from(env::var_os("HOME").context("Missing home directory")?)
+        .join("Library/Application Support");
+    Ok(base.join("Origins Desk"))
+}
+
+fn game_dir() -> Result<PathBuf> {
+    if let Some(path) = env::var_os("ORIGINS_GAME_DIR").filter(|p| !p.is_empty()) {
+        return Ok(path.into());
+    }
+    #[cfg(windows)]
+    let root = PathBuf::from(env::var_os("USERPROFILE").context("Missing USERPROFILE")?)
+        .join(r"AppData\LocalLow\Koin Games\Origins TCG");
+    #[cfg(not(windows))]
+    let root = storage_dir()?.with_file_name("io.koingames.originstcg.game");
+    Ok(root)
+}
+
+fn load_library(read_only: bool) -> Result<Library> {
+    let storage = storage_dir()?;
+    let root = game_dir()?;
+    let mut lib = collection(&root, &storage)?;
+    lib.logging = history::logging(&root)?;
+    let db = storage.join("history.sqlite3");
+    (lib.games, lib.skipped) = if read_only {
+        history::snapshot(&root, &db)?
+    } else {
+        fs::create_dir_all(&storage)?;
+        history::import(&root, &db)?
+    };
+    Ok(lib)
 }
 
 pub fn load() -> Result<Library> {
-    let support = app_support()?;
-    let root = support.join("io.koingames.originstcg.game");
-    let mut lib = collection(&root)?;
-    let storage = support.join("Origins Desk");
-    fs::create_dir_all(&storage)?;
-    lib.logging = history::logging(&root)?;
-    (lib.games, lib.skipped) = history::import(&root, &storage.join("history.sqlite3"))?;
-    Ok(lib)
+    load_library(false)
+}
+
+pub(crate) fn snapshot() -> Result<Library> {
+    load_library(true)
 }
 
 #[cfg(test)]
