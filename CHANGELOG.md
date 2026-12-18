@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.1 (2026-12-18)
+
+### Fixed
+
+- Keep health icons out of results for “heal”.
+
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/v0.4.0...v0.4.1)
 ## v0.4.0 (2026-12-18)
 
 ### Added
