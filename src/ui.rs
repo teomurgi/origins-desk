@@ -522,7 +522,7 @@ fn stat_controls(app: &Desk, count: usize) -> View<'_> {
 }
 
 fn card_ids(app: &Desk) -> Vec<usize> {
-    let q = app.query.to_lowercase();
+    let q = app.query.trim().to_lowercase();
     let items = &app.library.cards;
     let mut ids: Vec<_> = items
         .iter()
@@ -545,9 +545,7 @@ fn card_ids(app: &Desk) -> Vec<usize> {
                 && Stat::ALL
                     .into_iter()
                     .all(|stat| app.ranges[stat as usize].accepts(stat.value(c)))
-                && [&c.name, &c.kind, &c.rarity, &c.key, &c.ability]
-                    .iter()
-                    .any(|s| contains(s, &q))
+                && c.matches_query(&q)
         })
         .map(|(i, _)| i)
         .collect();

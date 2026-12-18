@@ -1,6 +1,29 @@
 use crate::data::Collectible;
 use std::{cmp::Ordering, fmt};
 
+impl Collectible {
+    pub(crate) fn matches_query(&self, lower: &str) -> bool {
+        lower.is_empty()
+            || [&self.name, &self.kind, &self.rarity, &self.key]
+                .iter()
+                .any(|s| s.to_lowercase().contains(lower))
+            || ability_matches(&self.ability, lower)
+    }
+}
+
+fn ability_matches(ability: &str, lower: &str) -> bool {
+    let text = ability.to_lowercase();
+    // Inline stat icons expand to words. A fragment like "heal" should
+    // still find "healed", but not the label of every heart icon.
+    let stats = ["health", "power"];
+    if stats.iter().any(|stat| stat.contains(lower)) {
+        return text
+            .split(|c: char| !c.is_alphabetic())
+            .any(|word| word == lower || (!stats.contains(&word) && word.contains(lower)));
+    }
+    text.contains(lower)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stat {
     Mana,
@@ -108,6 +131,21 @@ impl Range {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stat_icons_require_full_labels_but_rules_still_match_fragments() {
+        let stats =
+            crate::data::plain_description("I get +2<sprite name=power>/+2<sprite name=health>.");
+        assert!(!ability_matches(&stats, "heal"));
+        assert!(!ability_matches(&stats, "pow"));
+        assert!(ability_matches(&stats, "health"));
+        assert!(ability_matches(&stats, "+2 power"));
+        assert!(ability_matches("Heal 6 damage.", "heal"));
+        assert!(ability_matches(
+            "When an ally is healed, I get +1 power/+1 health.",
+            "heal"
+        ));
+    }
 
     #[test]
     fn zero_is_a_stat_but_a_spell_has_no_power() {

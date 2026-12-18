@@ -70,7 +70,7 @@ fn contains(text: &str, lower: &str) -> bool {
 }
 
 pub(super) fn cards(lib: &Library, args: Cards) -> Result<Value> {
-    let q = args.query.unwrap_or_default().to_lowercase();
+    let q = args.query.unwrap_or_default().trim().to_lowercase();
     let mana = Range {
         min: args.min_mana,
         max: args.max_mana,
@@ -95,9 +95,7 @@ pub(super) fn cards(lib: &Library, args: Cards) -> Result<Value> {
                 && mana.accepts(c.mana)
                 && power.accepts(c.power)
                 && health.accepts(c.health)
-                && [&c.name, &c.key, &c.kind, &c.rarity, &c.ability]
-                    .iter()
-                    .any(|s| contains(s, &q))
+                && c.matches_query(&q)
         })
         .collect();
     page(&cards, args.offset, args.limit, |c| card(c))

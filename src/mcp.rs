@@ -64,7 +64,7 @@ struct CardLookup {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Cards {
-    /// Case-insensitive substring in card name, key, ability, kind or rarity.
+    /// Case-insensitive substring in name, key, ability, kind or rarity. Use full words for stat icons (power, health).
     query: Option<String>,
     owned: Option<bool>,
     /// Minion or Spell.
