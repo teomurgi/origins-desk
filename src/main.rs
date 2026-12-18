@@ -25,6 +25,7 @@ fn main() -> iced::Result {
         .font(include_bytes!("../assets/Montserrat-Regular.ttf").as_slice())
         .font(include_bytes!("../assets/Montserrat-Bold.ttf").as_slice())
         .font(include_bytes!("../assets/Montserrat-ExtraBold.ttf").as_slice())
+        .default_font(iced::Font::with_name("Montserrat"))
         .theme(|_| Theme::Dark)
         .window(iced::window::Settings {
             size: (1136., 768.).into(),
