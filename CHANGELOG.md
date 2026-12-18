@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.1 (2026-12-18)
+
+### Fixed
+
+- Use the bundled Montserrat font as the default UI font so regular text renders consistently across platforms and does not depend on system fonts (including Wine/Proton environments without Windows core fonts).
+
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/v0.3.0...v0.3.1)
+
 ## v0.3.0 (2026-12-18)
 
 ### Added

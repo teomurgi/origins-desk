@@ -1,6 +1,6 @@
 (() => {
   const REPO = "teomurgi/origins-desk";
-  const DEFAULT_TAG = "v0.3.0";
+  const DEFAULT_TAG = "v0.3.1";
   const liveStatus = document.getElementById("live-status");
 
   function announce(msg) {
@@ -197,7 +197,7 @@
     }
   });
 
-  // 5. Progressive GitHub Releases API hydration (keeps v0.3.0 static fallback on failure)
+  // 5. Progressive GitHub Releases API hydration (keeps v0.3.1 static fallback on failure)
   function formatMb(bytes) {
     if (!bytes || Number.isNaN(bytes)) return "";
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -279,6 +279,6 @@
       updateHeroCta(detectedOs);
     })
     .catch(() => {
-      // Static v0.3.0 fallback remains active.
+      // Static v0.3.1 fallback remains active.
     });
 })();
