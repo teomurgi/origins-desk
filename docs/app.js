@@ -131,16 +131,19 @@
 
   // 4. Screenshot Lightbox
   const lightbox = document.getElementById("lightbox");
-  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxMedia = document.getElementById("lightbox-media");
   const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxClose = document.getElementById("lightbox-close");
   let lastTrigger = null;
 
   function openLightbox(src, alt, caption, trigger) {
-    if (!lightbox || !lightboxImg || !lightboxCaption) return;
+    if (!lightbox || !lightboxMedia || !lightboxCaption) return;
     lastTrigger = trigger || document.activeElement;
-    lightboxImg.src = src;
-    lightboxImg.alt = alt || caption || "Origins Desk screenshot";
+    const img = document.createElement("img");
+    img.className = "s-lightbox__img";
+    img.src = src;
+    img.alt = alt || caption || "Origins Desk screenshot";
+    lightboxMedia.replaceChildren(img);
     lightboxCaption.textContent = caption || alt || "";
     lightbox.hidden = false;
     if (lightboxClose) lightboxClose.focus();
@@ -149,7 +152,7 @@
   function closeLightbox() {
     if (!lightbox) return;
     lightbox.hidden = true;
-    if (lightboxImg) lightboxImg.src = "";
+    if (lightboxMedia) lightboxMedia.replaceChildren();
     if (lastTrigger && typeof lastTrigger.focus === "function") {
       lastTrigger.focus();
     }

@@ -27,7 +27,7 @@
   --otcg-font-display: "Titillium Web", "Impact", "Arial Narrow", sans-serif;
   --otcg-font-label: "Oswald", "Arial Narrow", sans-serif;
   --otcg-font-hand: "Bangers", "Oswald", sans-serif;
-  --otcg-font-body: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --otcg-font-body: "Titillium Web", system-ui, -apple-system, "Segoe UI", sans-serif;
   --otcg-font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
   --container-site: 1220px;
 }
@@ -306,13 +306,13 @@ kbd {
   text-decoration: none;
   transform: skew(var(--skew));
   transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
-  box-shadow: 0 10px 26px rgba(0, 255, 193, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
 }
 
 .s-pos:hover {
   filter: brightness(1.06);
   transform: skew(var(--skew)) translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 255, 193, 0.34);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48);
 }
 
 .s-pos:active {
@@ -352,13 +352,13 @@ kbd {
 
 .s-pos--secondary:hover {
   background: rgba(5, 229, 186, 0.14);
-  box-shadow: 0 8px 24px rgba(5, 229, 186, 0.18);
+  box-shadow: none;
 }
 
 .s-pos--yellow {
   background: var(--otcg-yellow-cta);
   color: #0a0416;
-  box-shadow: 0 10px 26px rgba(255, 229, 32, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
 }
 
 /* Hero Section */
@@ -382,15 +382,11 @@ kbd {
   width: 50%;
   pointer-events: none;
   background-color: var(--otcg-plane);
-  background-image: repeating-linear-gradient(
-    -36deg,
-    rgba(92, 29, 155, 0.16) 0px,
-    rgba(92, 29, 155, 0.16) 14px,
-    transparent 14px,
-    transparent 34px
-  );
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(92, 29, 155, 0.32), transparent 55%),
+    linear-gradient(155deg, #270954 0%, #1e0542 60%, #160432 100%);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--plane-slope)) 100%, 0 100%);
-  box-shadow: 36px 0 80px rgba(10, 4, 22, 0.65);
+  box-shadow: 36px 0 80px rgba(0, 0, 0, 0.6);
 }
 
 .s-hero__inner {
@@ -447,7 +443,7 @@ kbd {
   font-family: var(--otcg-font-hand);
   font-weight: 400;
   font-size: clamp(1.55rem, 2.8vw, 2.35rem);
-  line-height: 1.08;
+  line-height: 1.32;
   letter-spacing: 0.03em;
   color: var(--otcg-yellow);
   transform: rotate(-2deg);
@@ -566,15 +562,6 @@ kbd {
   overflow: hidden;
 }
 
-.s-showcase__frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgba(5, 229, 186, 0.18);
-}
-
 .s-showcase__zoom {
   display: block;
   width: 100%;
@@ -661,7 +648,7 @@ kbd {
   background: #170c30;
   border: 2px solid rgba(255, 233, 60, 0.45);
   clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
-  box-shadow: 0 10px 24px rgba(10, 4, 22, 0.35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 .s-stat__value {
@@ -734,27 +721,14 @@ kbd {
 .s-feature {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(48px, 6vw, 88px);
+  padding: clamp(48px, 6vw, 88px) 0;
 }
 
 .s-section--glitch {
   background-color: var(--otcg-bg-panel);
   background-image:
     radial-gradient(circle at 18% 24%, rgba(5, 229, 186, 0.08), transparent 45%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(92, 29, 155, 0.1) 0px,
-      rgba(92, 29, 155, 0.1) 1px,
-      transparent 1px,
-      transparent 48px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(92, 29, 155, 0.08) 0px,
-      rgba(92, 29, 155, 0.08) 1px,
-      transparent 1px,
-      transparent 48px
-    );
+    radial-gradient(ellipse 65% 55% at 82% 75%, rgba(92, 29, 155, 0.22), transparent 65%);
 }
 
 .s-section--table {
@@ -844,7 +818,7 @@ kbd {
   font-family: var(--otcg-font-hand);
   font-weight: 400;
   font-size: clamp(1.3rem, 2vw, 1.75rem);
-  line-height: 1.05;
+  line-height: 1.3;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--otcg-yellow-sub);
@@ -877,7 +851,7 @@ kbd {
 /* Download & Installation Hub */
 .s-install {
   position: relative;
-  padding-block: clamp(56px, 7vw, 96px);
+  padding: clamp(56px, 7vw, 96px) 0;
   background:
     radial-gradient(ellipse 75% 55% at 15% 15%, rgba(201, 2, 79, 0.32), transparent 65%),
     radial-gradient(ellipse 70% 60% at 85% 85%, rgba(5, 229, 186, 0.14), transparent 65%),
@@ -907,6 +881,7 @@ kbd {
   margin: 10px 0 0;
   font-family: var(--otcg-font-hand);
   font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  line-height: 1.3;
   letter-spacing: 0.03em;
   color: var(--otcg-yellow);
   text-transform: uppercase;
@@ -1225,7 +1200,7 @@ kbd {
 }
 
 .s-details__content {
-  padding: 0 16px 16px;
+  padding: 14px 16px 16px;
   border-top: 1px solid rgba(58, 26, 120, 0.7);
   font-size: 0.92rem;
   color: var(--otcg-text-soft);
@@ -1233,6 +1208,10 @@ kbd {
 
 .s-details__content p {
   margin: 12px 0 0;
+}
+
+.s-details__content p:first-child {
+  margin-top: 0;
 }
 
 /* Artwork Card inside Install Section */
@@ -1265,7 +1244,7 @@ kbd {
 
 /* MCP & Data Paths Section */
 .s-mcp {
-  padding-block: clamp(52px, 6vw, 88px);
+  padding: clamp(52px, 6vw, 88px) 0;
   background: var(--otcg-bg-panel);
   border-top: 2px solid var(--otcg-rule);
 }
