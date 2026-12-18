@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#170c30" />
+    <title>Origins Desk — Unofficial Companion for Origins TCG</title>
+    <meta
+      name="description"
+      content="Download Origins Desk, an unofficial desktop companion for Origins TCG on Windows, macOS, and Omarchy Linux. Browse your local collection, inspect deck curves, build drafts, review match timelines, and connect via MCP."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Origins Desk — Unofficial Companion for Origins TCG" />
+    <meta
+      property="og:description"
+      content="Read your local Origins TCG collection, saved decks, and match logs on Windows, macOS, and Omarchy Linux. No account or manual card entry required."
+    />
+    <meta property="og:image" content="screenshots/cards.png" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;700&family=Titillium+Web:wght@700;900&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="s-header">
+      <div class="s-header__row">
+        <div class="s-header__left">
+          <a class="s-header__logo" href="#top" aria-label="Origins Desk home">
+            <img class="s-header__logo-mark" src="favicon.svg" alt="" width="30" height="30" />
+            <span class="s-header__logo-text">Origins <span>Desk</span></span>
+          </a>
+          <nav class="s-nav s-nav--row" aria-label="Main">
+            <ul class="s-nav__list">
+              <li><a class="s-nav__link" href="#features">Features</a></li>
+              <li><a class="s-nav__link" href="#download">Download</a></li>
+              <li><a class="s-nav__link" href="#artwork">Artwork</a></li>
+              <li><a class="s-nav__link" href="#mcp">MCP Server</a></li>
+              <li>
+                <a
+                  class="s-nav__link"
+                  href="https://github.com/teomurgi/origins-desk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >GitHub</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="s-header__cta">
+          <a class="s-cut" href="#download">
+            <span class="s-cut__label">Download</span>
+            <span class="s-cut__ver" data-release-version>v0.2.0</span>
+          </a>
+          <div class="s-header__scribble" aria-hidden="true">
+            <svg viewBox="0 0 600 12" preserveAspectRatio="none">
+              <path
+                d="M2 7 C140 2, 260 10, 410 5 C500 2, 560 8, 598 4"
+                fill="none"
+                stroke="#05e5ba"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <nav class="s-nav s-nav--strip" aria-label="Main compact">
+        <ul class="s-nav__list">
+          <li><a class="s-nav__link" href="#features">Features</a></li>
+          <li><a class="s-nav__link" href="#download">Download</a></li>
+          <li><a class="s-nav__link" href="#artwork">Artwork</a></li>
+          <li><a class="s-nav__link" href="#mcp">MCP Server</a></li>
+          <li>
+            <a
+              class="s-nav__link"
+              href="https://github.com/teomurgi/origins-desk"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section id="top" class="s-hero" aria-labelledby="hero-title">
+        <div class="s-hero__plane" aria-hidden="true"></div>
+        <div class="s-hero__inner">
+          <div class="s-hero__copy">
+            <h1 class="s-hero__headline" id="hero-title">Origins Desk</h1>
+            <p class="s-hero__subline">
+              Find the missing card.
+              <em class="s-hero__marker">
+                Build the deck.
+                <svg viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M3 8 C85 2, 210 10, 317 4"
+                    fill="none"
+                    stroke="#05e5ba"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </em>
+            </p>
+            <p class="s-hero__desc">
+              See what happened in lane three. Origins Desk is an unofficial fan companion for
+              Origins TCG that reads your local collection, saved decks, and match logs on Windows,
+              macOS, and Omarchy Linux — no account or manual card entry required.
+            </p>
+            <div class="s-hero__actions">
+              <a
+                id="hero-download-btn"
+                class="s-pos"
+                href="#download"
+              >
+                <span class="s-pos__label" id="hero-download-label">Download Origins Desk</span>
+                <span class="s-pos__sub" data-release-version>v0.2.0</span>
+              </a>
+              <a class="s-pos s-pos--secondary" href="#download">
+                <span class="s-pos__label">Install Guide</span>
+              </a>
+            </div>
+            <ul class="s-hero__meta">
+              <li>Windows, macOS &amp; Omarchy Linux</li>
+              <li>Native Rust + SQLite</li>
+              <li>MIT Licensed</li>
+            </ul>
+          </div>
+
+          <div class="s-showcase" aria-label="Origins Desk interactive preview">
+            <div class="s-showcase__tabs" role="tablist" aria-label="App views">
+              <button
+                type="button"
+                class="s-tab-pill"
+                role="tab"
+                aria-selected="true"
+                data-preview-src="screenshots/cards.png"
+                data-preview-alt="Cards gallery with full card text, collection progress by rarity, and Aladdin's variants and saved decks"
+                data-preview-caption="Cards Gallery — search abilities, filter owned or missing, inspect variants."
+              >
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                class="s-tab-pill"
+                role="tab"
+                aria-selected="false"
+                data-preview-src="screenshots/decks.png"
+                data-preview-alt="Legion's mana curve and 13 slots, with mana, power, health and abilities shown side by side"
+                data-preview-caption="Decks — mana curve, stats, and all 13 card slots on one screen."
+              >
+                <span>Decks</span>
+              </button>
+              <button
+                type="button"
+                class="s-tab-pill"
+                role="tab"
+                aria-selected="false"
+                data-preview-src="screenshots/builder.png"
+                data-preview-alt="Builder showing On Reveal cards next to a Legion draft with one base slot left"
+                data-preview-caption="Builder — compare candidates alongside your draft and copy OTCG2 codes."
+              >
+                <span>Builder</span>
+              </button>
+              <button
+                type="button"
+                class="s-tab-pill"
+                role="tab"
+                aria-selected="false"
+                data-preview-src="screenshots/matches.png"
+                data-preview-alt="Match timeline showing both players' reveals, locations and card abilities alongside the starting deck"
+                data-preview-caption="Matches — reveal-by-reveal timeline, lane locations, and Build from rival cards."
+              >
+                <span>Matches</span>
+              </button>
+            </div>
+
+            <div class="s-showcase__frame">
+              <button
+                type="button"
+                class="s-showcase__zoom"
+                id="hero-preview-zoom"
+                aria-label="Inspect screenshot at full size"
+              >
+                <img
+                  id="hero-preview-img"
+                  class="s-showcase__img"
+                  src="screenshots/cards.png"
+                  alt="Cards gallery with full card text, collection progress by rarity, and Aladdin's variants and saved decks"
+                  width="1400"
+                  height="960"
+                  fetchpriority="high"
+                />
+              </button>
+              <div class="s-showcase__bar">
+                <p class="s-showcase__caption" id="hero-preview-caption">
+                  Cards Gallery — search abilities, filter owned or missing, inspect variants.
+                </p>
+                <button type="button" class="s-showcase__expand" id="hero-preview-expand">
+                  Zoom
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="s-stat-strip" aria-label="Key capabilities">
+        <ul class="s-stats">
+          <li class="s-stat">
+            <span class="s-stat__value">Win · Mac · Arch</span>
+            <span class="s-stat__label">Native Desktop Builds</span>
+          </li>
+          <li class="s-stat">
+            <span class="s-stat__value">Zero Login</span>
+            <span class="s-stat__label">Reads Local Game Cache</span>
+          </li>
+          <li class="s-stat">
+            <span class="s-stat__value">9 MCP Tools</span>
+            <span class="s-stat__label">Read-Only AI Integration</span>
+          </li>
+        </ul>
+      </section>
+
+      <div id="features">
+        <section class="s-feature s-section--glitch" aria-labelledby="feature-cards-title">
+          <div class="s-feature__inner">
+            <div class="s-feature__media">
+              <figure class="s-feature__frame">
+                <button
+                  type="button"
+                  class="s-feature__zoom"
+                  data-zoom-src="screenshots/cards.png"
+                  data-zoom-caption="Cards gallery with full card text, collection progress by rarity, variants, and saved decks"
+                >
+                  <img
+                    src="screenshots/cards.png"
+                    alt="Cards gallery with full card text, collection progress by rarity, and Aladdin's variants and saved decks"
+                    width="1400"
+                    height="960"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="s-feature__caption">
+                  Native app with example decks and anonymized match dates. Click to enlarge.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="s-feature__text">
+              <h2 class="s-feature__title" id="feature-cards-title">Find the missing card</h2>
+              <p class="s-feature__subtitle">Search abilities, stats &amp; ownership</p>
+              <p class="s-feature__body">
+                Search for an ability like <code>discard</code>, set a mana ceiling, and filter by
+                <strong>Owned</strong>, <strong>Missing</strong>, or <strong>Multiple</strong>.
+                Read cards side by side, switch to a compact list view to compare stats, or select
+                any card to inspect its owned variants and see which decks run it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="s-feature s-section--table s-feature--right" aria-labelledby="feature-decks-title">
+          <div class="s-feature__inner">
+            <div class="s-feature__media">
+              <figure class="s-feature__frame">
+                <button
+                  type="button"
+                  class="s-feature__zoom"
+                  data-zoom-src="screenshots/decks.png"
+                  data-zoom-caption="Decks view showing Legion's mana curve and 13 slots side by side"
+                >
+                  <img
+                    src="screenshots/decks.png"
+                    alt="Legion's mana curve and 13 slots, with mana, power, health and abilities shown side by side"
+                    width="1400"
+                    height="960"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="s-feature__caption">
+                  Decks tab — full mana curve, rarity breakdown, and slot table. Click to enlarge.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="s-feature__text">
+              <h2 class="s-feature__title" id="feature-decks-title">Read the curve</h2>
+              <p class="s-feature__subtitle">All 13 slots on one screen</p>
+              <p class="s-feature__body">
+                The <strong>Decks</strong> tab puts your mana curve, average cost, stats, and
+                ability text together without paging through menus. Spot a gap in your 2-drops or
+                top end? Choose <strong>Build a copy</strong> to experiment in a local draft without
+                touching your in-game deck.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="s-feature s-section--glitch" aria-labelledby="feature-builder-title">
+          <div class="s-feature__inner">
+            <div class="s-feature__media">
+              <figure class="s-feature__frame">
+                <button
+                  type="button"
+                  class="s-feature__zoom"
+                  data-zoom-src="screenshots/builder.png"
+                  data-zoom-caption="Builder showing On Reveal candidates next to a 23/25 Legion draft"
+                >
+                  <img
+                    src="screenshots/builder.png"
+                    alt="Builder showing On Reveal cards next to a Legion draft with one base slot left"
+                    width="1400"
+                    height="960"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="s-feature__caption">
+                  Builder tab — 25-card deck validation and one-click OTCG2 code export. Click to enlarge.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="s-feature__text">
+              <h2 class="s-feature__title" id="feature-builder-title">Find the last two copies</h2>
+              <p class="s-feature__subtitle">Draft live &amp; copy deck codes</p>
+              <p class="s-feature__body">
+                A complete Origins TCG deck pairs 1 Legendary with 12 distinct base cards (2 copies
+                each). Search <code>on reveal</code> in <strong>Builder</strong> to weigh candidates
+                while your active list stays pinned on the right.
+              </p>
+              <ul class="s-feature__points">
+                <li><strong>Unlimited local drafts:</strong> save variations without altering game files.</li>
+                <li>
+                  <strong>Full &amp; partial OTCG2 codes:</strong> choose <strong>Copy deck code</strong>
+                  with as little as one card (even without a Legendary), then <strong>Import</strong> in Origins TCG.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="s-feature s-section--table s-feature--right" aria-labelledby="feature-matches-title">
+          <div class="s-feature__inner">
+            <div class="s-feature__media">
+              <figure class="s-feature__frame">
+                <button
+                  type="button"
+                  class="s-feature__zoom"
+                  data-zoom-src="screenshots/matches.png"
+                  data-zoom-caption="Match timeline showing both players' reveals, lane locations, and starting deck"
+                >
+                  <img
+                    src="screenshots/matches.png"
+                    alt="Match timeline showing both players' reveals, locations and card abilities alongside the starting deck"
+                    width="1400"
+                    height="960"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="s-feature__caption">
+                  Matches tab — round-by-round reveal history and rival deck drafting. Click to enlarge.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="s-feature__text">
+              <h2 class="s-feature__title" id="feature-matches-title">What happened in lane three?</h2>
+              <p class="s-feature__subtitle">Reveal timelines &amp; rival drafts</p>
+              <p class="s-feature__body">
+                Enable <strong>match logging</strong> inside Matches, restart Origins TCG, and play
+                a game. <strong>Matches</strong> records every reveal in order, who played it, and
+                which location occupied each lane — preserving original locations if a lane
+                transformed mid-game and marking hidden plays <strong>Unrevealed</strong>.
+              </p>
+              <ul class="s-feature__points">
+                <li>
+                  <strong>Build from rival cards:</strong> turn any opponent's revealed cards into a
+                  new Builder draft (even cards you don't own yet).
+                </li>
+                <li>
+                  <strong>Deck-list win rates:</strong> records follow the starting card list, so
+                  renaming a deck won't split your results.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="s-pillar-strip" aria-label="Companion guarantees">
+        <ul class="s-pillars">
+          <li class="s-pillar">
+            <svg class="s-pillar__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="8" y="10" width="32" height="28" rx="4" stroke="currentColor" stroke-width="3"/>
+              <path d="M16 20H32M16 27H26" stroke="#05e5ba" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span class="s-pillar__text">
+              Reads Local Files Only
+              <svg class="s-pillar__underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 6 C70 2, 165 9, 238 4" fill="none" stroke="#05e5ba" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </li>
+          <li class="s-pillar">
+            <svg class="s-pillar__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M14 10H34L38 18V38H10V18L14 10Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M18 25L22 29L31 20" stroke="#05e5ba" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="s-pillar__text">
+              Partial &amp; Full Deck Codes
+              <svg class="s-pillar__underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 6 C70 2, 165 9, 238 4" fill="none" stroke="#05e5ba" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </li>
+          <li class="s-pillar">
+            <svg class="s-pillar__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <polygon points="24,6 42,24 24,42 6,24" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="24" cy="24" r="5" fill="#05e5ba"/>
+            </svg>
+            <span class="s-pillar__text">
+              Draft From Rival Reveals
+              <svg class="s-pillar__underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 6 C70 2, 165 9, 238 4" fill="none" stroke="#05e5ba" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="download" class="s-install" aria-labelledby="download-title">
+        <div class="s-container">
+          <header class="s-section-head">
+            <h2 class="s-section-head__title" id="download-title">Download &amp; Install</h2>
+            <p class="s-section-head__sub">Prebuilt packages for Windows, macOS &amp; Omarchy Linux</p>
+            <p class="s-section-head__lead">
+              Each release includes the app and <code>prepare_art.py</code>, plus
+              <code>SHA256SUMS.txt</code> published on GitHub Releases.
+            </p>
+          </header>
+
+          <div class="s-release-bar">
+            <div class="s-release-bar__meta">
+              <span class="s-release-pill" data-release-version>v0.2.0</span>
+              <span class="s-release-bar__text" id="release-meta-text">
+                Latest release · Universal macOS, Windows x64 &amp; Omarchy Linux builds
+              </span>
+            </div>
+            <div class="s-release-bar__links">
+              <a
+                id="release-page-link"
+                href="https://github.com/teomurgi/origins-desk/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Release Notes</a>
+              <a
+                id="release-checksums-link"
+                href="https://github.com/teomurgi/origins-desk/releases/download/v0.2.0/SHA256SUMS.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+              >SHA256SUMS.txt</a>
+              <a
+                href="https://github.com/teomurgi/origins-desk/blob/main/CHANGELOG.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Changelog</a>
+            </div>
+          </div>
+
+          <div class="s-prereq" role="note">
+            <svg class="s-prereq__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 10V16M12 7H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p>
+              <strong>Before first launch:</strong> Open your <strong>Collection</strong> inside
+              Origins TCG once so the game caches its local card catalog and inventory on disk.
+            </p>
+          </div>
+
+          <div class="s-os-tabs" role="tablist" aria-label="Operating system">
+            <button
+              type="button"
+              id="tab-macos"
+              class="s-os-tab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-macos"
+              data-os-tab="macos"
+            >
+              <span>macOS (Apple Silicon &amp; Intel)</span>
+            </button>
+            <button
+              type="button"
+              id="tab-windows"
+              class="s-os-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-windows"
+              data-os-tab="windows"
+            >
+              <span>Windows 10 &amp; 11 (x64)</span>
+            </button>
+            <button
+              type="button"
+              id="tab-linux"
+              class="s-os-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-linux"
+              data-os-tab="linux"
+            >
+              <span>Omarchy Linux (Arch x86_64)</span>
+            </button>
+          </div>
+
+          <div id="panel-macos" class="s-install-panel" role="tabpanel" aria-labelledby="tab-macos">
+            <div class="s-install-panel__top">
+              <div>
+                <h3 class="s-install-panel__title">macOS Universal</h3>
+                <p class="s-install-panel__sub" id="macos-asset-meta">
+                  origins-desk-0.2.0-macos-universal.zip · Apple Silicon &amp; Intel · Ad-hoc signed
+                </p>
+              </div>
+              <a
+                id="macos-download-link"
+                class="s-pos"
+                href="https://github.com/teomurgi/origins-desk/releases/download/v0.2.0/origins-desk-0.2.0-macos-universal.zip"
+              >
+                <span class="s-pos__label">Download macOS ZIP</span>
+                <span class="s-pos__sub" data-macos-size>6.9 MB</span>
+              </a>
+            </div>
+
+            <ol class="s-steps">
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Download and unzip the release archive</h4>
+                  <p>
+                    Extract <code id="macos-zip-name">origins-desk-0.2.0-macos-universal.zip</code>.
+                    The folder contains <code>Origins Desk.app</code> and <code>prepare_art.py</code>.
+                  </p>
+                </div>
+              </li>
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Clear the download quarantine before first launch</h4>
+                  <p>
+                    The universal app is ad-hoc signed rather than Apple-notarized, so remove macOS
+                    Gatekeeper's quarantine attribute in Terminal from the extracted folder:
+                  </p>
+                  <div class="s-code">
+                    <div class="s-code__head">
+                      <span class="s-code__lang">zsh / bash</span>
+                      <button type="button" class="s-copy-btn" data-copy-target="code-macos-launch">
+                        Copy
+                      </button>
+                    </div>
+                    <pre><code id="code-macos-launch">xattr -dr com.apple.quarantine "Origins Desk.app"
+open "Origins Desk.app"</code></pre>
+                  </div>
+                </div>
+              </li>
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Optional: move to Applications</h4>
+                  <p>
+                    Drag <code>Origins Desk.app</code> into <code>/Applications</code> whenever
+                    you want, or keep it alongside <code>prepare_art.py</code> for artwork updates.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <details class="s-details">
+              <summary>Build from source on macOS</summary>
+              <div class="s-details__content">
+                <p>
+                  Install Xcode Command Line Tools and
+                  <a href="https://rustup.rs/" target="_blank" rel="noopener noreferrer">Rust 1.90+</a>,
+                  then run from the cloned repository directory:
+                </p>
+                <div class="s-code">
+                  <div class="s-code__head">
+                    <span class="s-code__lang">zsh</span>
+                    <button type="button" class="s-copy-btn" data-copy-target="code-macos-build">
+                      Copy
+                    </button>
+                  </div>
+                  <pre><code id="code-macos-build">git clone https://github.com/teomurgi/origins-desk.git
+cd origins-desk
+zsh build.command
+open "Origins Desk.app"</code></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div
+            id="panel-windows"
+            class="s-install-panel"
+            role="tabpanel"
+            aria-labelledby="tab-windows"
+            hidden
+          >
+            <div class="s-install-panel__top">
+              <div>
+                <h3 class="s-install-panel__title">Windows 10 &amp; 11 (x64)</h3>
+                <p class="s-install-panel__sub" id="windows-asset-meta">
+                  origins-desk-0.2.0-windows-x64.zip · Bundled SQLite, fonts &amp; UI assets
+                </p>
+              </div>
+              <a
+                id="windows-download-link"
+                class="s-pos"
+                href="https://github.com/teomurgi/origins-desk/releases/download/v0.2.0/origins-desk-0.2.0-windows-x64.zip"
+              >
+                <span class="s-pos__label">Download Windows ZIP</span>
+                <span class="s-pos__sub" data-windows-size>4.5 MB</span>
+              </a>
+            </div>
+
+            <ol class="s-steps">
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Download and unzip the Windows archive</h4>
+                  <p>
+                    Extract <code id="windows-zip-name">origins-desk-0.2.0-windows-x64.zip</code>.
+                    SQLite, fonts, and UI assets are bundled directly inside
+                    <code>origins-desk.exe</code>, alongside <code>prepare_art.py</code>.
+                  </p>
+                </div>
+              </li>
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Launch origins-desk.exe</h4>
+                  <p>
+                    Double-click <code>origins-desk.exe</code>. Because the binary is unsigned,
+                    Windows SmartScreen may display a prompt — select
+                    <strong>More info → Run anyway</strong> (or check <code>SHA256SUMS.txt</code> first).
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <details class="s-details">
+              <summary>Build from source on Windows</summary>
+              <div class="s-details__content">
+                <p>
+                  Install
+                  <a href="https://rustup.rs/" target="_blank" rel="noopener noreferrer">Rust 1.90+</a>
+                  with the default MSVC toolchain and Visual Studio Build Tools
+                  (<strong>Desktop development with C++</strong> + Windows SDK), then run in PowerShell:
+                </p>
+                <div class="s-code">
+                  <div class="s-code__head">
+                    <span class="s-code__lang">powershell</span>
+                    <button type="button" class="s-copy-btn" data-copy-target="code-win-build">
+                      Copy
+                    </button>
+                  </div>
+                  <pre><code id="code-win-build">git clone https://github.com/teomurgi/origins-desk.git
+cd origins-desk
+.\build.cmd
+.\target\release\origins-desk.exe</code></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div
+            id="panel-linux"
+            class="s-install-panel"
+            role="tabpanel"
+            aria-labelledby="tab-linux"
+            hidden
+          >
+            <div class="s-install-panel__top">
+              <div>
+                <h3 class="s-install-panel__title">Omarchy Linux (Arch, x86_64)</h3>
+                <p class="s-install-panel__sub" id="linux-asset-meta">
+                  Native Arch package (.pkg.tar.zst) · Reads Origins TCG via Steam Proton
+                </p>
+              </div>
+              <a
+                id="linux-download-link"
+                class="s-pos"
+                href="https://github.com/teomurgi/origins-desk/actions/workflows/release.yml"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="s-pos__label">Get Omarchy Package</span>
+                <span class="s-pos__sub" data-linux-size>Actions / Releases</span>
+              </a>
+            </div>
+
+            <ol class="s-steps">
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Run Origins TCG via Steam Proton first</h4>
+                  <p>
+                    Launch Origins TCG through Steam Proton and open your <strong>Collection</strong>
+                    once. Origins Desk runs natively on Linux and reads the Proton prefix data.
+                  </p>
+                </div>
+              </li>
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Install the Arch package</h4>
+                  <p>
+                    Download <code>origins-desk-&lt;version&gt;-1-x86_64.pkg.tar.zst</code> from a
+                    <a href="https://github.com/teomurgi/origins-desk/releases" target="_blank" rel="noopener noreferrer">release</a>
+                    with Linux builds (or unzip the <code>origins-desk-omarchy-x86_64</code> artifact
+                    from GitHub Actions) and install from your download directory:
+                  </p>
+                  <div class="s-code">
+                    <div class="s-code__head">
+                      <span class="s-code__lang">sh</span>
+                      <button type="button" class="s-copy-btn" data-copy-target="code-linux-install">
+                        Copy
+                      </button>
+                    </div>
+                    <pre><code id="code-linux-install">sudo pacman -U ./origins-desk-*-x86_64.pkg.tar.zst</code></pre>
+                  </div>
+                </div>
+              </li>
+              <li class="s-step">
+                <div class="s-step__body">
+                  <h4>Launch &amp; add artwork</h4>
+                  <p>
+                    Open <strong>Origins Desk</strong> from the app launcher or run
+                    <code>origins-desk</code>. For card artwork, install <code>uv</code> and run
+                    <code>uv run /usr/share/origins-desk/prepare_art.py</code>. If your Steam
+                    library is on another drive, set <code>ORIGINS_GAME_DIR</code> to the game data
+                    folder (not the game install folder).
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <details class="s-details">
+              <summary>Build from source on Omarchy / Arch Linux</summary>
+              <div class="s-details__content">
+                <p>
+                  Install build tools and Rust, then build and install the package as your regular user:
+                </p>
+                <div class="s-code">
+                  <div class="s-code__head">
+                    <span class="s-code__lang">sh</span>
+                    <button type="button" class="s-copy-btn" data-copy-target="code-linux-build">
+                      Copy
+                    </button>
+                  </div>
+                  <pre><code id="code-linux-build">sudo pacman -S --needed base-devel rust
+git clone https://github.com/teomurgi/origins-desk.git
+cd origins-desk/linux
+makepkg -si</code></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <article id="artwork" class="s-artwork-box" aria-labelledby="artwork-title">
+            <div>
+              <h3 class="s-artwork-box__title" id="artwork-title">Add illustrated card artwork</h3>
+              <p>
+                List View works immediately without images. To enable the illustrated card gallery
+                shown above, install
+                <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">uv</a>
+                and run <code>prepare_art.py</code> from your extracted release folder or source
+                directory. It fetches public renders for the active catalog without reading your
+                inventory. Click <strong>Refresh</strong> in Origins Desk afterward, and re-run
+                after Origins TCG updates to pick up new cards.
+              </p>
+            </div>
+            <div class="s-code">
+              <div class="s-code__head">
+                <span class="s-code__lang">terminal / powershell</span>
+                <button type="button" class="s-copy-btn" data-copy-target="code-prepare-art">
+                  Copy
+                </button>
+              </div>
+              <pre><code id="code-prepare-art">uv run prepare_art.py</code></pre>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="mcp" class="s-mcp" aria-labelledby="mcp-title">
+        <div class="s-container">
+          <header class="s-section-head">
+            <h2 class="s-section-head__title" id="mcp-title">Ask your deck a question</h2>
+            <p class="s-section-head__sub">Built-in read-only MCP server</p>
+            <p class="s-section-head__lead">
+              Origins Desk embeds a read-only
+              <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol</a>
+              stdio server. Point any trusted MCP client at the executable with <code>--mcp</code>
+              as its sole argument — no HTTP port required.
+            </p>
+          </header>
+
+          <div class="s-mcp__grid">
+            <div class="s-panel-card">
+              <h3>Connect an MCP client</h3>
+              <p>
+                Set <code>command</code> to your executable path (on Windows use
+                <code>origins-desk.exe</code>; on Omarchy Linux use
+                <code>/usr/bin/origins-desk</code>; on macOS use
+                <code>Origins Desk.app/Contents/MacOS/origins-desk</code>).
+              </p>
+              <div class="s-code">
+                <div class="s-code__head">
+                  <span class="s-code__lang">.mcp.json</span>
+                  <button type="button" class="s-copy-btn" data-copy-target="code-mcp-json">
+                    Copy
+                  </button>
+                </div>
+                <pre><code id="code-mcp-json">{
+  "mcpServers": {
+    "origins-desk": {
+      "command": "Origins Desk.app/Contents/MacOS/origins-desk",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+              </div>
+
+              <blockquote class="s-prompt-quote">
+                "I have one slot left. Which On Reveal cards do I own that cost three mana or less
+                and fit my current draft?"
+              </blockquote>
+              <blockquote class="s-prompt-quote">
+                "Compare my ranked record with this exact deck against games where my opponent
+                revealed Watson. Show the sample sizes."
+              </blockquote>
+            </div>
+
+            <div class="s-panel-card">
+              <h3>Nine read-only tools</h3>
+              <p>
+                Only <code>current_view</code> requires the desktop window to be open; every other
+                tool queries your local cache and saved drafts directly.
+              </p>
+              <table class="s-tool-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Tools</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Collection progress, logging &amp; record</td>
+                    <td>overview</td>
+                  </tr>
+                  <tr>
+                    <td>Active tab, filters, selection &amp; unsaved draft</td>
+                    <td>current_view</td>
+                  </tr>
+                  <tr>
+                    <td>Find cards, variants &amp; request art</td>
+                    <td>search_cards, get_card</td>
+                  </tr>
+                  <tr>
+                    <td>Inspect game decks &amp; saved drafts</td>
+                    <td>search_decks, get_deck</td>
+                  </tr>
+                  <tr>
+                    <td>Check list &amp; generate code without saving</td>
+                    <td>analyze_deck</td>
+                  </tr>
+                  <tr>
+                    <td>Filter matchups/locations &amp; inspect reveals</td>
+                    <td>search_matches, get_match</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <details class="s-details">
+                <summary>Where your local data lives</summary>
+                <div class="s-details__content">
+                  <p>
+                    <strong>Windows game data:</strong>
+                    <code>%USERPROFILE%\AppData\LocalLow\Koin Games\Origins TCG</code><br />
+                    <strong>Windows Origins Desk data:</strong>
+                    <code>%LOCALAPPDATA%\Origins Desk</code>
+                  </p>
+                  <p>
+                    <strong>macOS game data:</strong>
+                    <code>~/Library/Application Support/io.koingames.originstcg.game</code><br />
+                    <strong>macOS Origins Desk data:</strong>
+                    <code>~/Library/Application Support/Origins Desk</code>
+                  </p>
+                  <p>
+                    <strong>Omarchy Linux game data:</strong>
+                    <code>steamapps/compatdata/4429430/pfx/drive_c/users/steamuser/AppData/LocalLow/Koin Games/Origins TCG</code>
+                    under your native or Flatpak Steam directory<br />
+                    <strong>Omarchy Linux Origins Desk data:</strong>
+                    <code>$XDG_DATA_HOME/origins-desk</code> (default <code>~/.local/share/origins-desk</code>)
+                  </p>
+                  <p>
+                    Using a custom game path? Set <code>ORIGINS_GAME_DIR</code> to the directory
+                    containing <code>Data</code> and <code>beamable</code> before launching the app,
+                    artwork script, or MCP server.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="s-homefoot">
+      <div class="s-homefoot__top">
+        <a class="s-homefoot__brand" href="#top">
+          <img class="s-header__logo-mark" src="favicon.svg" alt="" width="30" height="30" />
+          <span class="s-header__logo-text">Origins <span>Desk</span></span>
+        </a>
+        <nav aria-label="Footer">
+          <ul class="s-homefoot__links">
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Repository</a>
+            </li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Releases</a>
+            </li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk/blob/main/CHANGELOG.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Changelog</a>
+            </li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+              >MIT License</a>
+            </li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://www.origins-tcg.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Origins TCG</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <p class="s-homefoot__legal">
+        Origins Desk is an independent, unofficial fan project and is not affiliated with, sponsored
+        by, or endorsed by Origins TCG or Koin Games. Card designs shown in screenshots are ©
+        Origins TCG. Origins Desk source code is released under the MIT License; this license does
+        not cover Origins TCG cards, artwork, or third-party content.
+      </p>
+    </footer>
+
+    <div
+      id="lightbox"
+      class="s-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-caption"
+      hidden
+    >
+      <div class="s-lightbox__dialog">
+        <div class="s-lightbox__head">
+          <p class="s-lightbox__caption" id="lightbox-caption"></p>
+          <button type="button" class="s-lightbox__close" id="lightbox-close">Close</button>
+        </div>
+        <img id="lightbox-img" class="s-lightbox__img" src="" alt="" />
+      </div>
+    </div>
+
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
