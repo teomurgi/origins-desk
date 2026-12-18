@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -15,14 +16,24 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 if os.name == "nt":
-    support = Path(os.environ["LOCALAPPDATA"])
+    storage = Path(os.environ["LOCALAPPDATA"]) / "Origins Desk"
     game = Path.home() / "AppData/LocalLow/Koin Games/Origins TCG"
+elif sys.platform == "linux":
+    data = Path(os.getenv("XDG_DATA_HOME", ""))
+    storage = (data if data.is_absolute() else Path.home() / ".local/share") / "origins-desk"
+    proton = "steamapps/compatdata/4429430/pfx/drive_c/users/steamuser/AppData/LocalLow/Koin Games/Origins TCG"
+    steam_dirs = (".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam")
+    candidates = (Path.home() / base / proton for base in steam_dirs)
+    game = next((path for path in candidates if path.is_dir()), None)
 else:
     support = Path.home() / "Library/Application Support"
+    storage = support / "Origins Desk"
     game = support / "io.koingames.originstcg.game"
 if os.getenv("ORIGINS_GAME_DIR"):
     game = Path(os.environ["ORIGINS_GAME_DIR"])
-cache = support / "Origins Desk/Artwork"
+if game is None:
+    raise SystemExit("Origins TCG Proton data not found. Open your collection or set ORIGINS_GAME_DIR.")
+cache = storage / "Artwork"
 
 
 def cutout(source):

@@ -1,0 +1,33 @@
+# Build from the linux/ directory of an Origins Desk checkout.
+pkgname=origins-desk
+pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' ../Cargo.toml)
+pkgrel=1
+pkgdesc='Local card collection, deck builder and match history for Origins TCG'
+arch=('x86_64')
+url='https://github.com/teomurgi/origins-desk'
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'sqlite' 'fontconfig' 'wayland' 'libxkbcommon' 'libxkbcommon-x11' 'libx11' 'libxcursor' 'libxi' 'libxrandr')
+makedepends=('cargo')
+checkdepends=('desktop-file-utils')
+optdepends=('uv: download card artwork with prepare_art.py')
+options=('!debug' '!lto')
+
+build() {
+    cd "$startdir/.."
+    cargo build --locked --release --target-dir "$srcdir/target"
+}
+
+check() {
+    cd "$startdir/.."
+    desktop-file-validate linux/origins-desk.desktop
+    cargo test --locked --release --target-dir "$srcdir/target"
+}
+
+package() {
+    cd "$startdir/.."
+    install -Dm755 "$srcdir/target/release/origins-desk" "$pkgdir/usr/bin/origins-desk"
+    install -Dm644 linux/origins-desk.desktop -t "$pkgdir/usr/share/applications"
+    install -Dm644 linux/origins-desk.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps"
+    install -Dm644 prepare_art.py -t "$pkgdir/usr/share/$pkgname"
+    install -Dm644 LICENSE assets/Montserrat-OFL.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

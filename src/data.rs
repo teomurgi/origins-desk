@@ -237,6 +237,7 @@ fn cached_image(dir: &Path, key: &str, suffix: &str) -> Option<PathBuf> {
     file.is_file().then_some(file)
 }
 
+#[cfg(not(target_os = "linux"))]
 pub(crate) fn storage_dir() -> Result<PathBuf> {
     #[cfg(windows)]
     let base = PathBuf::from(env::var_os("LOCALAPPDATA").context("Missing LOCALAPPDATA")?);
@@ -246,6 +247,16 @@ pub(crate) fn storage_dir() -> Result<PathBuf> {
     Ok(base.join("Origins Desk"))
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) fn storage_dir() -> Result<PathBuf> {
+    let base = match env::var_os("XDG_DATA_HOME").map(PathBuf::from) {
+        Some(path) if path.is_absolute() => path,
+        _ => PathBuf::from(env::var_os("HOME").context("Missing home directory")?)
+            .join(".local/share"),
+    };
+    Ok(base.join("origins-desk"))
+}
+
 fn game_dir() -> Result<PathBuf> {
     if let Some(path) = env::var_os("ORIGINS_GAME_DIR").filter(|p| !p.is_empty()) {
         return Ok(path.into());
@@ -253,7 +264,23 @@ fn game_dir() -> Result<PathBuf> {
     #[cfg(windows)]
     let root = PathBuf::from(env::var_os("USERPROFILE").context("Missing USERPROFILE")?)
         .join(r"AppData\LocalLow\Koin Games\Origins TCG");
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    let root = {
+        let home = PathBuf::from(env::var_os("HOME").context("Missing home directory")?);
+        let proton = "steamapps/compatdata/4429430/pfx/drive_c/users/steamuser/AppData/LocalLow/Koin Games/Origins TCG";
+        [
+            ".local/share/Steam",
+            ".steam/steam",
+            ".var/app/com.valvesoftware.Steam/.local/share/Steam",
+        ]
+        .into_iter()
+        .map(|steam| home.join(steam).join(proton))
+        .find(|path| path.is_dir())
+        .context(
+            "Origins TCG Proton data not found. Open your collection or set ORIGINS_GAME_DIR.",
+        )?
+    };
+    #[cfg(not(any(windows, target_os = "linux")))]
     let root = storage_dir()?.with_file_name("io.koingames.originstcg.game");
     Ok(root)
 }

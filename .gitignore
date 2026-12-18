@@ -1,4 +1,7 @@
 /target/
+/linux/src/
+/linux/pkg/
+/linux/*.pkg.tar.*
 /Origins Desk.app/
 .DS_Store
 __pycache__/

@@ -144,9 +144,39 @@ jobs:
           path: origins-desk-${{ steps.version.outputs.version }}-windows-x64.zip
           if-no-files-found: error
 
+  omarchy:
+    name: Omarchy Linux x86_64
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git rust sqlite fontconfig wayland \
+            libxkbcommon libxkbcommon-x11 libx11 libxcursor libxi libxrandr desktop-file-utils
+          useradd --create-home builder
+
+      - uses: actions/checkout@v4
+
+      - name: Build, test and install the Arch package
+        working-directory: linux
+        run: |
+          chown builder:builder .
+          runuser -u builder -- makepkg --noconfirm
+          pacman -U --noconfirm ./origins-desk-*.pkg.tar.zst
+          test -x /usr/bin/origins-desk
+          test -f /usr/share/origins-desk/prepare_art.py
+          desktop-file-validate /usr/share/applications/origins-desk.desktop
+
+      - name: Upload Omarchy package
+        uses: actions/upload-artifact@v4
+        with:
+          name: origins-desk-omarchy-x86_64
+          path: linux/origins-desk-*.pkg.tar.zst
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub release
-    needs: [macos, windows]
+    needs: [macos, windows, omarchy]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -170,7 +200,7 @@ jobs:
           awk -v tag="$TAG" '/^## / { active = ($2 == tag); next } active' CHANGELOG.md > "$notes"
           grep -q '[^[:space:]]' "$notes" || { echo "Missing changelog for $TAG" >&2; exit 1; }
           cd release-assets
-          sha256sum origins-desk-*.zip > SHA256SUMS.txt
+          sha256sum origins-desk-*.zip origins-desk-*.pkg.tar.zst > SHA256SUMS.txt
           cat SHA256SUMS.txt
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" ./* --clobber

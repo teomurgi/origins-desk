@@ -28,6 +28,11 @@ fn main() -> iced::Result {
         .window(iced::window::Settings {
             size: (1136., 768.).into(),
             min_size: Some((940., 640.).into()),
+            #[cfg(target_os = "linux")]
+            platform_specific: iced::window::settings::PlatformSpecific {
+                application_id: "origins-desk".into(),
+                ..Default::default()
+            },
             ..Default::default()
         })
         .subscription(|_| {

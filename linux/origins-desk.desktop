@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Origins Desk
+Comment=Browse Origins TCG cards, build decks and review matches
+Exec=origins-desk
+Icon=origins-desk
+Terminal=false
+Categories=Game;CardGame;

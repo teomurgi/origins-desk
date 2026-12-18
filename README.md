@@ -2,7 +2,7 @@
 
 **Find the missing card. Build the deck. See what happened in lane three.**
 
-Origins Desk is an **unofficial, fan-made companion** for [Origins TCG](https://www.origins-tcg.com/) on Windows and macOS. It reads your local collection, saved decks and match logs. No account or manual card entry required.
+Origins Desk is an **unofficial, fan-made companion** for [Origins TCG](https://www.origins-tcg.com/) on Windows, macOS and Omarchy Linux. It reads your local collection, saved decks and match logs. No account or manual card entry required.
 
 [Get started](#get-started) · [Decks](#read-the-curve) · [Builder](#find-the-last-two-copies) · [Matches](#what-happened-in-lane-three) · [MCP](#ask-your-deck-a-question)
 
@@ -69,7 +69,28 @@ zsh build.command
 open "Origins Desk.app"
 ```
 
-The script creates an ad-hoc signed app in the project directory. For development on either platform, use `cargo run --locked` and `cargo test --locked`.
+The script creates an ad-hoc signed app in the project directory.
+
+### Omarchy Linux (Arch, x86_64)
+
+Run [Origins TCG](https://store.steampowered.com/app/4429430/) through Steam Proton and open your collection once. Origins Desk runs natively.
+
+**Prebuilt:** Download the `origins-desk-<version>-1-x86_64.pkg.tar.zst` package from a [release](https://github.com/teomurgi/origins-desk/releases) with Linux builds, or unzip the `origins-desk-omarchy-x86_64` artifact from GitHub Actions. Install from the download directory:
+
+```sh
+sudo pacman -U ./origins-desk-*-x86_64.pkg.tar.zst
+```
+
+**From source:** In the repository, run `sudo pacman -S --needed base-devel rust`, then build and install as your regular user:
+
+```sh
+cd linux
+makepkg -si
+```
+
+Open **Origins Desk** from the app launcher or run `origins-desk`. For artwork, install `uv` and run `uv run /usr/share/origins-desk/prepare_art.py`. If your Steam library is on another drive, set `ORIGINS_GAME_DIR` to the game data folder shown below, not the game installation folder.
+
+For development on any platform, use `cargo run --locked` and `cargo test --locked`.
 
 ### Add card artwork
 
@@ -95,6 +116,7 @@ Origins Desk includes a read-only [Model Context Protocol](https://modelcontextp
 Configure a **stdio** server with the absolute executable path as the command and `--mcp` as its sole argument. No HTTP port is required.
 
 - **Windows:** `target\release\origins-desk.exe` or the extracted executable. Use forward slashes or escaped backslashes in JSON.
+- **Omarchy Linux:** `/usr/bin/origins-desk`.
 - **macOS:** `Origins Desk.app/Contents/MacOS/origins-desk`. The included [.mcp.json](.mcp.json) uses this path relative to the project root.
 
 | Task | Tools |
@@ -117,6 +139,7 @@ Use the keys and IDs returned by searches for detail lookups. Only `current_view
 | --- | --- | --- |
 | Windows | `%USERPROFILE%\AppData\LocalLow\Koin Games\Origins TCG` | `%LOCALAPPDATA%\Origins Desk` |
 | macOS | `~/Library/Application Support/io.koingames.originstcg.game` | `~/Library/Application Support/Origins Desk` |
+| Omarchy Linux | `steamapps/compatdata/4429430/pfx/drive_c/users/steamuser/AppData/LocalLow/Koin Games/Origins TCG` under the native or Flatpak Steam directory | `$XDG_DATA_HOME/origins-desk` (default `~/.local/share/origins-desk`) |
 
 If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app, artwork script or MCP server. The logging toggle edits the `MatchLog` section of the game’s `CompanionFiles.ini`.
 
@@ -124,7 +147,7 @@ If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory con
 
 ## Releases
 
-GitHub Actions builds and tests both platforms on pushes and pull requests. For a release, update `Cargo.toml` and `Cargo.lock`, then use [git-cliff](https://git-cliff.org/) to prepend the new section to the [changelog](CHANGELOG.md):
+GitHub Actions builds and tests all three platforms on pushes to `main`, version tags and pull requests. For a release, update `Cargo.toml` and `Cargo.lock`, then use [git-cliff](https://git-cliff.org/) to prepend the new section to the [changelog](CHANGELOG.md):
 
 ```sh
 git-cliff --unreleased --tag vX.Y.Z --prepend CHANGELOG.md
@@ -133,7 +156,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --atomic origin main vX.Y.Z
 ```
 
-The tag must match `Cargo.toml` and a `## vX.Y.Z` heading in `CHANGELOG.md`. Once both builds pass, GitHub publishes that section as the release notes alongside the macOS and Windows ZIPs and `SHA256SUMS.txt`. Each ZIP includes the app or executable and `prepare_art.py`.
+The tag must match `Cargo.toml` and a `## vX.Y.Z` heading in `CHANGELOG.md`. Once all builds pass, GitHub publishes that section as the release notes alongside the macOS and Windows ZIPs, the Omarchy package and `SHA256SUMS.txt`. Each download includes the app and `prepare_art.py`.
 
 ## Copyright and fan project notice
 
