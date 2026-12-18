@@ -1,9 +1,9 @@
-use super::{Collectible, View, asset, label};
+use super::{Collectible, Sprite, View, asset, label};
 use ab_glyph::{Font as _, FontRef};
 use iced::{
     Alignment::Center,
     Color, Font, font,
-    widget::{Space, column, container, image, row, text},
+    widget::{Space, column, container, row, text},
 };
 use std::sync::LazyLock;
 
@@ -47,7 +47,7 @@ pub(super) fn title(name: &str, s: f32) -> View<'_> {
         .into()
 }
 
-fn symbol(word: &str) -> Option<image::Handle> {
+fn symbol(word: &str) -> Option<&'static Sprite> {
     Some(match word {
         "Trample" => asset!("trample"),
         "Deathtouch" => asset!("deathtouch"),
@@ -65,7 +65,7 @@ fn symbol(word: &str) -> Option<image::Handle> {
 
 struct Word<'a> {
     value: &'a str,
-    icon: Option<image::Handle>,
+    icon: Option<&'static Sprite>,
     font: Font,
     width: f32,
 }
@@ -98,9 +98,9 @@ impl<'a> Word<'a> {
 
     fn view(&self, size: f32) -> View<'static> {
         let mut pieces = row![].align_y(Center);
-        if let Some(icon) = &self.icon {
+        if let Some(icon) = self.icon {
             pieces = pieces
-                .push(image(icon.clone()).width(size).height(size))
+                .push(icon.width(size))
                 .push(Space::with_width(size * 0.1));
         }
         for part in self.value.split_inclusive(['⚔', '♥']) {
@@ -120,7 +120,7 @@ impl<'a> Word<'a> {
                 } else {
                     asset!("inline-hp")
                 };
-                pieces = pieces.push(image(icon).width(size * 0.9).height(size));
+                pieces = pieces.push(icon.width(size * 0.9));
             }
         }
         pieces.into()

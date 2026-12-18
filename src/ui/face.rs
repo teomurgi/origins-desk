@@ -4,20 +4,50 @@ use iced::{
     widget::{Space, container, image, row, stack},
 };
 
+// At fractional scales Iced 0.13 can round an auto-sized image past its bounds
+// and replace the scroll clip with an image-only clip. Size both axes up front.
+struct Sprite {
+    handle: image::Handle,
+    aspect: f32,
+}
+
+impl Sprite {
+    fn new(bytes: &'static [u8]) -> Self {
+        let (w, h) = ::image::io::Reader::with_format(
+            std::io::Cursor::new(bytes),
+            ::image::ImageFormat::Png,
+        )
+        .into_dimensions()
+        .expect("bundled card sprite");
+        Self {
+            handle: image::Handle::from_bytes(bytes),
+            aspect: w as f32 / h as f32,
+        }
+    }
+
+    fn width(&self, width: f32) -> image::Image {
+        image(self.handle.clone())
+            .width(width)
+            .height(width / self.aspect)
+            .content_fit(ContentFit::Fill)
+    }
+
+    fn height(&self, height: f32) -> image::Image {
+        self.width(height * self.aspect)
+    }
+}
+
 macro_rules! asset {
     ($name:literal) => {{
-        static HANDLE: std::sync::LazyLock<image::Handle> = std::sync::LazyLock::new(|| {
-            image::Handle::from_bytes(
-                include_bytes!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/assets/",
-                    $name,
-                    ".png"
-                ))
-                .as_slice(),
-            )
+        static SPRITE: std::sync::LazyLock<Sprite> = std::sync::LazyLock::new(|| {
+            Sprite::new(include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/assets/",
+                $name,
+                ".png"
+            )))
         });
-        HANDLE.clone()
+        &*SPRITE
     }};
 }
 use asset;
@@ -46,7 +76,7 @@ fn number(value: u64, size: f32, s: f32) -> View<'static> {
             b'8' => asset!("number-8"),
             _ => asset!("number-9"),
         };
-        counter = counter.push(image(icon).height(height));
+        counter = counter.push(icon.height(height));
     }
     counter.into()
 }
@@ -57,12 +87,7 @@ pub(super) fn face(card: &Collectible, width: f32) -> View<'_> {
     let s = width / 500.;
     let mut layers = stack![
         Space::new(width, 710. * s),
-        at(
-            s,
-            54.,
-            48.,
-            image(asset!("frame")).width(434. * s).height(628. * s)
-        )
+        at(s, 54., 48., asset!("frame").width(434. * s))
     ];
     if let Some(path) = card.art.as_ref().or(card.portrait.as_ref()) {
         layers = layers
@@ -73,16 +98,20 @@ pub(super) fn face(card: &Collectible, width: f32) -> View<'_> {
                 image(path.clone())
                     .width(362. * s)
                     .height(216. * s)
-                    .content_fit(ContentFit::Cover),
+                    .content_fit(if card.art.is_some() {
+                        ContentFit::Fill
+                    } else {
+                        ContentFit::Contain
+                    }),
             ))
-            .push(at(s, 90., 82., image(asset!("window")).width(362. * s)));
+            .push(at(s, 90., 82., asset!("window").width(362. * s)));
     }
     if let Some(band) = match card.alignment.as_deref() {
         Some("Good") => Some(asset!("good")),
         Some("Evil") => Some(asset!("evil")),
         _ => None,
     } {
-        layers = layers.push(at(s, 79., 377., image(band).width(383. * s)));
+        layers = layers.push(at(s, 79., 377., band.width(383. * s)));
     }
     layers = layers
         .push(at(s, 82., 307., rules::title(&card.name, s)))
@@ -93,7 +122,7 @@ pub(super) fn face(card: &Collectible, width: f32) -> View<'_> {
         } else {
             (asset!("mana"), 28., 8., 108., 123., 61.)
         };
-        layers = layers.push(at(s, x, y, image(badge).width(w * s))).push(at(
+        layers = layers.push(at(s, x, y, badge.width(w * s))).push(at(
             s,
             x,
             y,
@@ -104,8 +133,8 @@ pub(super) fn face(card: &Collectible, width: f32) -> View<'_> {
     }
     if let Some((power, health)) = card.power.zip(card.health) {
         layers = layers
-            .push(at(s, 172., 576., image(asset!("power")).height(90. * s)))
-            .push(at(s, 301., 598., image(asset!("health")).width(60. * s)))
+            .push(at(s, 172., 576., asset!("power").height(90. * s)))
+            .push(at(s, 301., 598., asset!("health").width(60. * s)))
             .push(at(
                 s,
                 74.,
