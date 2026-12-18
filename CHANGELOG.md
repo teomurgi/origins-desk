@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0 (2026-12-18)
+
+### Added
+
+- Check for new releases at startup with changelog popup. Check GitHub Releases asynchronously on launch and show an in-app modal with the parsed changelog, a link to the website download section, Later dismissal with a top-bar update badge, and Skip this version persistence.
+
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/v0.3.1...v0.4.0)
+
 ## v0.3.1 (2026-12-18)
 
 ### Fixed
