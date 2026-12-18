@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.0 (2026-12-18)
+
+### Added
+
+- Automatic card artwork in Rust. Replaces `prepare_art.py` and the `uv`/Python dependency with a pure-Rust background sync that caches active catalog card renders on launch and after game updates, showing live progress and offline retry in the header.
+- Omarchy Linux package (Arch `x86_64`). Builds and publishes `.pkg.tar.zst` releases, resolving Steam Proton game data and XDG storage on Linux.
+- Promotional website and GitHub Pages deployment.
+
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/v0.2.0...v0.3.0)
+
 ## v0.2.0 (2026-12-18)
 
 ### Added

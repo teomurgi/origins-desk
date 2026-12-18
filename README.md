@@ -75,7 +75,7 @@ The script creates an ad-hoc signed app in the project directory.
 
 Run [Origins TCG](https://store.steampowered.com/app/4429430/) through Steam Proton and open your collection once. Origins Desk runs natively.
 
-**Prebuilt:** Download the `origins-desk-<version>-1-x86_64.pkg.tar.zst` package from a [release](https://github.com/teomurgi/origins-desk/releases) with Linux builds, or unzip the `origins-desk-omarchy-x86_64` artifact from GitHub Actions. Install from the download directory:
+**Prebuilt:** Download `origins-desk-<version>-1-x86_64.pkg.tar.zst` from the [latest release](https://github.com/teomurgi/origins-desk/releases/latest) and install from the download directory:
 
 ```sh
 sudo pacman -U ./origins-desk-*-x86_64.pkg.tar.zst
