@@ -75,9 +75,8 @@ jobs:
           package_dir="$RUNNER_TEMP/origins-desk-$VERSION-macos-universal"
           mkdir -p "$package_dir"
           ditto 'Origins Desk.app' "$package_dir/Origins Desk.app"
-          cp prepare_art.py "$package_dir/"
           ditto -c -k --keepParent "$package_dir" "origins-desk-$VERSION-macos-universal.zip"
-          unzip -l "origins-desk-$VERSION-macos-universal.zip" | grep -E 'Origins Desk.app/Contents/MacOS/origins-desk|prepare_art.py'
+          unzip -l "origins-desk-$VERSION-macos-universal.zip" | grep -q 'Origins Desk.app/Contents/MacOS/origins-desk'
 
       - name: Upload macOS release asset
         if: startsWith(github.ref, 'refs/tags/v')
@@ -131,7 +130,6 @@ jobs:
           $packageDir = Join-Path $env:RUNNER_TEMP "origins-desk-$env:VERSION-windows-x64"
           New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
           Copy-Item 'target\release\origins-desk.exe' $packageDir
-          Copy-Item 'prepare_art.py' $packageDir
           Compress-Archive -Path $packageDir -DestinationPath "origins-desk-$env:VERSION-windows-x64.zip"
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "origins-desk-$env:VERSION-windows-x64.zip")).Entries.FullName
@@ -164,7 +162,6 @@ jobs:
           runuser -u builder -- makepkg --noconfirm
           pacman -U --noconfirm ./origins-desk-*.pkg.tar.zst
           test -x /usr/bin/origins-desk
-          test -f /usr/share/origins-desk/prepare_art.py
           desktop-file-validate /usr/share/applications/origins-desk.desktop
 
       - name: Upload Omarchy package

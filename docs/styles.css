@@ -1221,10 +1221,6 @@ kbd {
   background: rgba(23, 12, 48, 0.92);
   border: 2px solid var(--otcg-band);
   border-radius: 12px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 24px;
-  align-items: center;
 }
 
 .s-artwork-box__title {
@@ -1459,7 +1455,6 @@ kbd {
     flex-direction: column-reverse;
   }
 
-  .s-artwork-box,
   .s-mcp__grid {
     grid-template-columns: minmax(0, 1fr);
   }

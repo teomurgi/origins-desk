@@ -437,7 +437,7 @@
             <h2 class="s-section-head__title" id="download-title">Download &amp; Install</h2>
             <p class="s-section-head__sub">Prebuilt packages for Windows, macOS &amp; Omarchy Linux</p>
             <p class="s-section-head__lead">
-              Each release includes the app and <code>prepare_art.py</code>, plus
+              Prebuilt binaries for every platform, plus
               <code>SHA256SUMS.txt</code> published on GitHub Releases.
             </p>
           </header>
@@ -540,8 +540,8 @@
                 <div class="s-step__body">
                   <h4>Download and unzip the release archive</h4>
                   <p>
-                    Extract <code id="macos-zip-name">origins-desk-0.2.0-macos-universal.zip</code>.
-                    The folder contains <code>Origins Desk.app</code> and <code>prepare_art.py</code>.
+                    Extract <code id="macos-zip-name">origins-desk-0.2.0-macos-universal.zip</code>
+                    to get <code>Origins Desk.app</code>.
                   </p>
                 </div>
               </li>
@@ -569,7 +569,7 @@ open "Origins Desk.app"</code></pre>
                   <h4>Optional: move to Applications</h4>
                   <p>
                     Drag <code>Origins Desk.app</code> into <code>/Applications</code> whenever
-                    you want, or keep it alongside <code>prepare_art.py</code> for artwork updates.
+                    you want. Card artwork downloads automatically inside the app.
                   </p>
                 </div>
               </li>
@@ -630,7 +630,7 @@ open "Origins Desk.app"</code></pre>
                   <p>
                     Extract <code id="windows-zip-name">origins-desk-0.2.0-windows-x64.zip</code>.
                     SQLite, fonts, and UI assets are bundled directly inside
-                    <code>origins-desk.exe</code>, alongside <code>prepare_art.py</code>.
+                    <code>origins-desk.exe</code>.
                   </p>
                 </div>
               </li>
@@ -729,13 +729,12 @@ cd origins-desk
               </li>
               <li class="s-step">
                 <div class="s-step__body">
-                  <h4>Launch &amp; add artwork</h4>
+                  <h4>Launch Origins Desk</h4>
                   <p>
                     Open <strong>Origins Desk</strong> from the app launcher or run
-                    <code>origins-desk</code>. For card artwork, install <code>uv</code> and run
-                    <code>uv run /usr/share/origins-desk/prepare_art.py</code>. If your Steam
-                    library is on another drive, set <code>ORIGINS_GAME_DIR</code> to the game data
-                    folder (not the game install folder).
+                    <code>origins-desk</code>. Card artwork downloads and caches automatically.
+                    If your Steam library is on another drive, set <code>ORIGINS_GAME_DIR</code>
+                    to the game data folder (not the game install folder).
                   </p>
                 </div>
               </li>
@@ -765,25 +764,13 @@ makepkg -si</code></pre>
 
           <article id="artwork" class="s-artwork-box" aria-labelledby="artwork-title">
             <div>
-              <h3 class="s-artwork-box__title" id="artwork-title">Add illustrated card artwork</h3>
+              <h3 class="s-artwork-box__title" id="artwork-title">Automatic card artwork</h3>
               <p>
-                List View works immediately without images. To enable the illustrated card gallery
-                shown above, install
-                <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">uv</a>
-                and run <code>prepare_art.py</code> from your extracted release folder or source
-                directory. It fetches public renders for the active catalog without reading your
-                inventory. Click <strong>Refresh</strong> in Origins Desk afterward, and re-run
-                after Origins TCG updates to pick up new cards.
+                No extra scripts or dependencies required. Origins Desk automatically downloads
+                and caches public card renders for the active catalog in the background on launch
+                and after game updates — without reading or uploading your inventory. List View
+                works immediately even when you are offline.
               </p>
-            </div>
-            <div class="s-code">
-              <div class="s-code__head">
-                <span class="s-code__lang">terminal / powershell</span>
-                <button type="button" class="s-copy-btn" data-copy-target="code-prepare-art">
-                  Copy
-                </button>
-              </div>
-              <pre><code id="code-prepare-art">uv run prepare_art.py</code></pre>
             </div>
           </article>
         </div>

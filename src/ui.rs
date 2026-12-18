@@ -1153,6 +1153,18 @@ fn matches(app: &Desk) -> View<'_> {
 }
 pub fn view(app: &Desk) -> View<'_> {
     let lib = &app.library;
+    let status: View<'_> = if app.art_sync.active {
+        note(format!(
+            "Artwork {}/{}…",
+            app.art_sync.done, app.art_sync.total
+        ))
+        .color(BRASS)
+        .into()
+    } else if app.art_sync.failed > 0 {
+        tab("Retry artwork", Msg::RetryArt, false).into()
+    } else {
+        note("Local library").color(DIM).into()
+    };
     let nav = row![
         title("Origins Desk").width(176),
         navigation("Cards", Page::Collection, app.page),
@@ -1160,7 +1172,7 @@ pub fn view(app: &Desk) -> View<'_> {
         navigation("Builder", Page::Builder, app.page),
         navigation("Matches", Page::Matches, app.page),
         horizontal_space(),
-        note("Local library").color(DIM),
+        status,
         tab(
             if app.loading { "Reading…" } else { "Refresh" },
             Msg::Refresh,

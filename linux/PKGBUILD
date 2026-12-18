@@ -9,7 +9,6 @@ license=('MIT')
 depends=('glibc' 'gcc-libs' 'sqlite' 'fontconfig' 'wayland' 'libxkbcommon' 'libxkbcommon-x11' 'libx11' 'libxcursor' 'libxi' 'libxrandr')
 makedepends=('cargo')
 checkdepends=('desktop-file-utils')
-optdepends=('uv: download card artwork with prepare_art.py')
 options=('!debug' '!lto')
 
 build() {
@@ -28,6 +27,5 @@ package() {
     install -Dm755 "$srcdir/target/release/origins-desk" "$pkgdir/usr/bin/origins-desk"
     install -Dm644 linux/origins-desk.desktop -t "$pkgdir/usr/share/applications"
     install -Dm644 linux/origins-desk.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps"
-    install -Dm644 prepare_art.py -t "$pkgdir/usr/share/$pkgname"
     install -Dm644 LICENSE assets/Montserrat-OFL.txt -t "$pkgdir/usr/share/licenses/$pkgname"
 }

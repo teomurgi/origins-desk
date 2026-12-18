@@ -38,7 +38,7 @@ Enable **match logging** in Matches, restart Origins TCG and finish a game. Reco
 
 ## Get started
 
-Open your collection in Origins TCG once so the game caches the catalog and inventory. Then choose a build below. To get the illustrated gallery shown above, follow [Add card artwork](#add-card-artwork).
+Open your collection in Origins TCG once so the game caches the catalog and inventory. Then choose a build below. Card artwork downloads and caches automatically in the background when you open the app.
 
 ### Windows 10 and 11 (x64)
 
@@ -88,19 +88,13 @@ cd linux
 makepkg -si
 ```
 
-Open **Origins Desk** from the app launcher or run `origins-desk`. For artwork, install `uv` and run `uv run /usr/share/origins-desk/prepare_art.py`. If your Steam library is on another drive, set `ORIGINS_GAME_DIR` to the game data folder shown below, not the game installation folder.
+Open **Origins Desk** from the app launcher or run `origins-desk`. If your Steam library is on another drive, set `ORIGINS_GAME_DIR` to the game data folder shown below, not the game installation folder.
 
 For development on any platform, use `cargo run --locked` and `cargo test --locked`.
 
-### Add card artwork
+### Card artwork
 
-The list view works without artwork. To enable illustrated cards, install [uv](https://docs.astral.sh/uv/) and run this from the source directory:
-
-```sh
-uv run prepare_art.py
-```
-
-The script downloads public renders for the active card catalog without reading your inventory. Choose **Refresh** in Origins Desk afterward. Run the script again after game updates to fetch new cards.
+Origins Desk automatically downloads and caches public renders for active catalog cards in the background on launch and after game updates, without reading or uploading your inventory. The list view works immediately even while offline.
 
 ## Ask your deck a question
 
@@ -141,7 +135,7 @@ Use the keys and IDs returned by searches for detail lookups. Only `current_view
 | macOS | `~/Library/Application Support/io.koingames.originstcg.game` | `~/Library/Application Support/Origins Desk` |
 | Omarchy Linux | `steamapps/compatdata/4429430/pfx/drive_c/users/steamuser/AppData/LocalLow/Koin Games/Origins TCG` under the native or Flatpak Steam directory | `$XDG_DATA_HOME/origins-desk` (default `~/.local/share/origins-desk`) |
 
-If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app, artwork script or MCP server. The logging toggle edits the `MatchLog` section of the game’s `CompanionFiles.ini`.
+If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory containing `Data` and `beamable` before launching the app or MCP server. The logging toggle edits the `MatchLog` section of the game’s `CompanionFiles.ini`.
 
 </details>
 
@@ -156,7 +150,7 @@ git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --atomic origin main vX.Y.Z
 ```
 
-The tag must match `Cargo.toml` and a `## vX.Y.Z` heading in `CHANGELOG.md`. Once all builds pass, GitHub publishes that section as the release notes alongside the macOS and Windows ZIPs, the Omarchy package and `SHA256SUMS.txt`. Each download includes the app and `prepare_art.py`.
+The tag must match `Cargo.toml` and a `## vX.Y.Z` heading in `CHANGELOG.md`. Once all builds pass, GitHub publishes that section as the release notes alongside the macOS and Windows ZIPs, the Omarchy package and `SHA256SUMS.txt`.
 
 ## Copyright and fan project notice
 

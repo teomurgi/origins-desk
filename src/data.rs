@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 pub struct Library {
     pub root: PathBuf,
     pub cards: Vec<Collectible>,
@@ -18,7 +18,7 @@ pub struct Library {
     pub extra: usize,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Collectible {
     pub key: String,
     pub name: String,
@@ -34,7 +34,7 @@ pub struct Collectible {
     pub portrait: Option<PathBuf>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Deck {
     pub name: String,
     pub keys: Vec<String>,
@@ -255,6 +255,10 @@ pub(crate) fn storage_dir() -> Result<PathBuf> {
             .join(".local/share"),
     };
     Ok(base.join("origins-desk"))
+}
+
+pub(crate) fn artwork_dir() -> Result<PathBuf> {
+    Ok(storage_dir()?.join("Artwork"))
 }
 
 fn game_dir() -> Result<PathBuf> {

@@ -1,5 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod artwork;
 mod builder;
 mod data;
 mod filters;
@@ -10,7 +11,7 @@ mod ui;
 use builder::{Builder, Edit};
 use data::Library;
 use iced::{Element, Task, Theme, clipboard, widget::scrollable};
-use std::{sync::Arc, time::Duration};
+use std::{collections::HashSet, sync::Arc, time::Duration};
 
 fn main() -> iced::Result {
     if std::env::args_os().nth(1).as_deref() == Some("--mcp".as_ref()) {
@@ -37,7 +38,7 @@ fn main() -> iced::Result {
         })
         .subscription(|_| {
             iced::Subscription::batch([
-                iced::time::every(Duration::from_secs(30)).map(|_| Msg::Refresh),
+                iced::time::every(Duration::from_secs(30)).map(|_| Msg::AutoRefresh),
                 iced::Subscription::run(mcp::live::listen),
             ])
         })
@@ -85,15 +86,28 @@ enum Msg {
     CopyDeck(usize),
     Build(Edit),
     Refresh,
+    AutoRefresh,
     Loaded(Result<Arc<Library>, String>),
+    Art(artwork::Event),
+    RetryArt,
     Logging(bool),
     Inspect(tokio::sync::mpsc::Sender<serde_json::Value>),
+}
+
+#[derive(Default)]
+struct ArtSync {
+    active: bool,
+    done: usize,
+    total: usize,
+    failed: usize,
+    attempted: HashSet<String>,
 }
 
 #[derive(Default)]
 struct Desk {
     library: Arc<Library>,
     builder: Builder,
+    art_sync: ArtSync,
     deck_copy: Option<Result<(), String>>,
     page: Page,
     query: String,
@@ -115,8 +129,42 @@ fn load() -> Task<Msg> {
 }
 
 impl Desk {
+    fn sync_artwork(&mut self) -> Task<Msg> {
+        if self.art_sync.active {
+            return Task::none();
+        }
+        let keys: Vec<String> = self
+            .library
+            .cards
+            .iter()
+            .filter(|c| {
+                (c.art.is_none() || c.portrait.is_none())
+                    && artwork::is_art_key(&c.key)
+                    && !self.art_sync.attempted.contains(&c.key)
+            })
+            .map(|c| c.key.clone())
+            .collect();
+        if keys.is_empty() {
+            return Task::none();
+        }
+        let Ok(cache) = data::artwork_dir() else {
+            return Task::none();
+        };
+        for key in &keys {
+            self.art_sync.attempted.insert(key.clone());
+        }
+        self.art_sync.active = true;
+        self.art_sync.done = 0;
+        self.art_sync.total = keys.len();
+        self.art_sync.failed = 0;
+        Task::run(artwork::sync(cache, keys), Msg::Art)
+    }
+
     fn update(&mut self, msg: Msg) -> Task<Msg> {
-        if !matches!(msg, Msg::Refresh | Msg::Inspect(_)) {
+        if !matches!(
+            msg,
+            Msg::Refresh | Msg::AutoRefresh | Msg::Art(_) | Msg::RetryArt | Msg::Inspect(_)
+        ) {
             self.deck_copy = None;
         }
         match msg {
@@ -125,6 +173,14 @@ impl Desk {
                 return Task::none();
             }
             Msg::Refresh => {
+                self.art_sync.attempted.clear();
+                if self.loading {
+                    return Task::none();
+                }
+                self.loading = true;
+                return load();
+            }
+            Msg::AutoRefresh => {
                 if self.loading {
                     return Task::none();
                 }
@@ -146,10 +202,49 @@ impl Desk {
                         }
                         self.library = lib;
                         self.error = None;
+                        if !self.art_sync.active
+                            && self
+                                .library
+                                .cards
+                                .iter()
+                                .all(|c| c.art.is_some() && c.portrait.is_some())
+                        {
+                            self.art_sync.failed = 0;
+                        }
+                        return self.sync_artwork();
                     }
                     Err(e) => self.error = Some(e),
                 }
                 return Task::none();
+            }
+            Msg::Art(event) => {
+                match event {
+                    artwork::Event::Ready { key, art, portrait } => {
+                        self.art_sync.done += 1;
+                        if let Some(card) = Arc::make_mut(&mut self.library)
+                            .cards
+                            .iter_mut()
+                            .find(|c| c.key == key)
+                        {
+                            card.art = Some(art);
+                            card.portrait = Some(portrait);
+                        }
+                    }
+                    artwork::Event::Failed => {
+                        self.art_sync.done += 1;
+                        self.art_sync.failed += 1;
+                    }
+                    artwork::Event::Done => {
+                        self.art_sync.active = false;
+                        return self.sync_artwork();
+                    }
+                }
+                return Task::none();
+            }
+            Msg::RetryArt => {
+                self.art_sync.attempted.clear();
+                self.art_sync.failed = 0;
+                return self.sync_artwork();
             }
             Msg::Logging(on) => {
                 match history::set_logging(&self.library.root, on) {
