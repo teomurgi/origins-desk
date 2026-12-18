@@ -51,6 +51,18 @@ impl Counts {
         self.legendary == 1 && self.base == BASE_SLOTS && self.unavailable == 0
     }
 
+    pub fn code_error(&self) -> Option<&'static str> {
+        if self.unavailable > 0 {
+            Some("Remove unavailable cards before copying a deck code.")
+        } else if self.legendary > 1 || self.base > BASE_SLOTS {
+            Some("A deck can have at most one Legendary and 12 different base cards.")
+        } else if self.legendary + self.base == 0 {
+            Some("Add a card to copy a deck code.")
+        } else {
+            None
+        }
+    }
+
     pub fn has_slot(&self, card: &Collectible) -> bool {
         if legendary(card) {
             self.legendary == 0
@@ -109,11 +121,11 @@ impl Draft {
     }
 
     pub(crate) fn game_code(&self, lib: &Library) -> Result<String> {
-        ensure!(
-            self.counts(lib).complete(),
-            "Complete the deck with one Legendary and 12 different base cards before copying its code."
-        );
-        let mut cards = [(0, ""); 1 + BASE_SLOTS];
+        if let Some(error) = self.counts(lib).code_error() {
+            anyhow::bail!(error);
+        }
+        let mut slots = [(0, ""); 1 + BASE_SLOTS];
+        let cards = &mut slots[..self.keys.len()];
         for (slot, key) in cards.iter_mut().zip(&self.keys) {
             let id = share_id(key).with_context(|| format!("Cannot encode card {key}"))?;
             *slot = (id, key);
@@ -122,7 +134,7 @@ impl Draft {
 
         let mut hash = Sha256::new();
         hash.update(b"2");
-        for &(_, key) in &cards {
+        for &(_, key) in cards.iter() {
             hash.update(b"|");
             hash.update(key);
         }
@@ -130,7 +142,7 @@ impl Draft {
 
         // OTCG2 stores a 30-bit checksum, then biased delta codes in Crockford Base32.
         const ALPHABET: &[u8] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-        let deltas = cards.into_iter().scan(0, |previous, (id, _)| {
+        let deltas = cards.iter().scan(0, |previous, &(id, _)| {
             let value = id - *previous + 32;
             *previous = id;
             let width = value.ilog2() + 1;
@@ -450,6 +462,22 @@ mod tests {
         }
         let mut builder = Builder::default();
         assert!(builder.update(Edit::CopyCode, &lib).is_err());
+        for (partial, expected) in [
+            (&keys[..1], "OTCG2ZD3DXK6S"),
+            (&keys[1..2], "OTCG2KQ9ART3F0"),
+            (&keys[1..], "OTCG2ECJ7G054BGZA4V3RC38Q2AQ18G"),
+            (&keys[..4], "OTCG2Z2KHD06S20VCF0"),
+        ] {
+            for &key in partial.iter().rev() {
+                builder.update(Edit::Add(key.into()), &lib)?;
+            }
+            assert_eq!(
+                builder.update(Edit::CopyCode, &lib)?.as_deref(),
+                Some(expected)
+            );
+            assert!(!builder.draft.counts(&lib).complete());
+            builder.update(Edit::Discard, &lib)?;
+        }
         for key in keys.into_iter().rev() {
             builder.update(Edit::Add(key.into()), &lib)?;
         }

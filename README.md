@@ -22,7 +22,7 @@ The Legion draft below is at **23/25**. It already has its Legendary, so one mor
 
 ![Builder showing On Reveal cards next to a Legion draft with one base slot left](docs/screenshots/builder.png)
 
-A complete deck has one Legendary and 12 distinct base cards, two copies each. Save as many local drafts as you like. When you’re ready, choose **Copy deck code** in Builder or Decks, then **Import** in Origins TCG.
+A complete deck has one Legendary and 12 distinct base cards, two copies each. Save as many local drafts as you like. Choose **Copy deck code** in Builder or Decks, then **Import** in Origins TCG. You can copy a partial deck with as little as one card, even without a Legendary. Empty slots stay empty. Complete the deck before playing.
 
 ## What happened in lane three?
 

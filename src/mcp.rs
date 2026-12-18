@@ -202,7 +202,7 @@ impl Server {
     }
 
     #[tool(
-        description = "Get a game deck or saved draft by ID: cards, copies, mana curve, missing ownership, match record and OTCG2 import code if complete.",
+        description = "Get a game deck or saved draft by ID: cards, copies, mana curve, missing ownership, match record and OTCG2 code for complete or partial decks.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     fn get_deck(&self, Parameters(args): Parameters<Lookup>) -> CallToolResult {

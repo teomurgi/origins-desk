@@ -98,19 +98,20 @@ pub(super) fn view(app: &Desk) -> View<'_> {
     if counts.unavailable > 0 {
         status = status.push(note(format!("{} unavailable", counts.unavailable)).color(LOSS));
     }
+    let code_error = counts.code_error();
     let copy_code = Msg::Build(Edit::CopyCode);
     let copy_button = action(
-        label("Copy deck code").color(if complete { LIGHT } else { DIM }),
+        label("Copy deck code").color(if code_error.is_none() { LIGHT } else { DIM }),
         copy_code.clone(),
         false,
     )
     .padding([8, 9])
-    .on_press_maybe(complete.then_some(copy_code));
-    let copy_hint = note(if complete {
+    .on_press_maybe(code_error.is_none().then_some(copy_code));
+    let copy_hint = note(code_error.unwrap_or(if complete {
         "Paste into Origins TCG using Import."
     } else {
-        "Complete the deck to copy its game code."
-    });
+        "Copy a partial deck code without filling empty slots."
+    }));
     let mut export = row![
         tooltip(copy_button, copy_hint, tooltip::Position::Top)
             .style(panel)
