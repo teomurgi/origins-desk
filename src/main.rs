@@ -171,7 +171,7 @@ impl Desk {
                 }
             },
             Msg::Build(edit) => {
-                let navigation = if matches!(edit, Edit::Fork(_)) {
+                let navigation = if matches!(edit, Edit::Fork(_) | Edit::FromRival(_)) {
                     self.update(Msg::Page(Page::Builder))
                 } else {
                     Task::none()

@@ -919,9 +919,6 @@ fn result_color(outcome: &str) -> Color {
         _ => LIGHT,
     }
 }
-fn date(utc: &str) -> String {
-    utc.chars().take(16).collect::<String>().replace('T', " ")
-}
 fn play_location(game: &crate::history::Game, index: usize) -> View<'_> {
     let Some(lane) = game.plays[index].lane else {
         return figure("—").color(DIM).into();
@@ -960,10 +957,9 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
             .color(result_color(&g.outcome))
         ]
         .spacing(12)
-        .align_y(Center),
-        note(format!("{}   /   {} UTC", g.queue, date(&g.ended))),
-        line()
+        .align_y(Center)
     ];
+    let mut can_build = false;
     let alongside = width >= 736. && !g.keys.is_empty();
     let show_ability = width >= if alongside { 1040. } else { 720. };
     let mut heading = row![
@@ -985,6 +981,7 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
     for (index, p) in g.plays.iter().enumerate() {
         let who = if p.mine { "You" } else { "Rival" };
         let card = lib.card(&p.key);
+        can_build |= !p.mine && card.is_some();
         let name = card.map_or(p.key.as_str(), |c| c.name.as_str());
         let mut play = row![
             figure(format!("R{}", p.turn)).width(32),
@@ -1010,6 +1007,18 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
         }
         reveals = reveals.push(play);
     }
+    let meta = row![note(format!("{}   /   {} UTC", g.queue, g.date())).width(Fill)]
+        .spacing(12)
+        .align_y(Center);
+    let meta = if can_build {
+        meta.push(primary(
+            "Build from rival cards",
+            Msg::Build(crate::builder::Edit::FromRival(g.id.clone())),
+        ))
+    } else {
+        meta.push(note("No collectible rival cards revealed.").color(DIM))
+    };
+    let panel = panel.push(meta).push(line());
     if g.keys.is_empty() {
         return panel.push(reveals);
     }
@@ -1115,7 +1124,7 @@ fn matches(app: &Desk) -> View<'_> {
                 label(&g.deck).width(Fill),
                 note(&g.outcome).color(result_color(&g.outcome))
             ],
-            figure(format!("{} UTC   ·   {}", date(&g.ended), g.queue))
+            figure(format!("{} UTC   ·   {}", g.date(), g.queue))
         ]
         .spacing(4);
         rows = rows.push(action(r, Msg::Select(i), chosen == Some(i)).width(Fill));

@@ -29,6 +29,14 @@ pub struct Location {
 }
 
 impl Game {
+    pub fn date(&self) -> String {
+        self.ended
+            .chars()
+            .take(16)
+            .collect::<String>()
+            .replace('T', " ")
+    }
+
     pub fn location_at(&self, lane: u64, play: usize) -> Option<&Location> {
         // The first location can be revealed after a card is played there.
         // Replacements only apply to subsequent plays, even within the same round.

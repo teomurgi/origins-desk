@@ -18,6 +18,7 @@ pub(crate) enum Edit {
     New,
     Discard,
     Fork(usize),
+    FromRival(String),
     CopyList,
     CopyCode,
 }
@@ -307,6 +308,29 @@ impl Builder {
                     self.switch(Draft::from_game(deck), None)?;
                 }
             }
+            Edit::FromRival(id) => {
+                let game = lib
+                    .games
+                    .iter()
+                    .find(|game| game.id == id)
+                    .context("This match is no longer in history.")?;
+                let mut draft = Draft {
+                    name: format!("Rival · {} UTC", game.date()),
+                    keys: Vec::new(),
+                };
+                for play in game.plays.iter().filter(|play| !play.mine) {
+                    draft.add(play.key.clone(), lib);
+                }
+                ensure!(
+                    !draft.keys.is_empty(),
+                    "No collectible rival cards revealed."
+                );
+                self.switch(draft, None)?;
+                self.feedback = Some((
+                    true,
+                    "Unsaved rival draft · 2× each base card, even if revealed once.".into(),
+                ));
+            }
             Edit::Open(id) if self.id != Some(id) => {
                 self.open_store().context("Cannot open local drafts")?;
                 if let Some(saved) = self.saved.iter().find(|s| s.id == id) {
@@ -478,6 +502,73 @@ mod tests {
         reopened.update(Edit::Open(id), &lib)?;
         assert_eq!(reopened.draft.name, "Draft B");
         assert_eq!(reopened.draft.keys, ["C2"]);
+        Ok(())
+    }
+
+    #[test]
+    fn rival_draft_uses_only_collectible_reveals_from_one_match() -> Result<()> {
+        use crate::{
+            Desk, Msg, Page,
+            history::{Game, Play},
+        };
+
+        let mut lib = library();
+        let play = |mine, key: &str| Play {
+            turn: 1,
+            mine,
+            key: key.into(),
+            lane: None,
+        };
+        lib.games = vec![
+            Game {
+                id: "other".into(),
+                plays: vec![play(false, "C5")],
+                ..Game::default()
+            },
+            Game {
+                id: "selected".into(),
+                ended: "2026-06-27T14:30:00Z".into(),
+                keys: vec!["C4".into()],
+                plays: vec![
+                    play(true, "C4"),
+                    play(false, "C3"),
+                    play(false, "C3"),
+                    play(false, "retired"),
+                    play(false, "C0"),
+                    play(false, "C1"),
+                    play(false, "C2"),
+                ],
+                ..Game::default()
+            },
+        ];
+        let mut app = Desk {
+            library: lib.into(),
+            page: Page::Matches,
+            builder: Builder {
+                conn: Some(connect(Path::new(":memory:"))?),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let _ = app.update(Msg::Build(Edit::FromRival("selected".into())));
+        assert_eq!(app.page, Page::Builder);
+        let builder = &mut app.builder;
+        let lib = &app.library;
+        assert_eq!(builder.draft.name, "Rival · 2026-06-27 14:30 UTC");
+        assert_eq!(builder.draft.keys, ["C3", "C0", "C2"]);
+        assert_eq!(builder.draft.counts(lib).size(), 5);
+        assert_eq!(
+            builder.update(Edit::CopyList, lib)?.unwrap(),
+            "Rival · 2026-06-27 14:30 UTC\n2× Card 3\n1× Card 0\n2× Card 2\n"
+        );
+        assert!(builder.dirty());
+        let other = Edit::FromRival("other".into());
+        assert!(builder.update(other.clone(), lib).is_err());
+        assert_eq!(builder.draft.keys, ["C3", "C0", "C2"]);
+        builder.update(Edit::Save, lib)?;
+        builder.update(other, lib)?;
+        assert_eq!(builder.draft.keys, ["C5"]);
+        assert!(builder.current().is_none());
         Ok(())
     }
 

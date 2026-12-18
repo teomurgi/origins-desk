@@ -28,6 +28,8 @@ A complete deck has one Legendary and 12 distinct base cards, two copies each. S
 
 **Matches** shows each reveal in order, who played it and which location was in that lane. Hover over a location to read its effect. If a location changed mid-game, earlier plays keep the original location. Cards played before a location turned face up are marked **Unrevealed**.
 
+Select a match and choose **Build from rival cards** to start a new Builder draft. It takes the first Legendary and up to 12 distinct base cards your rival revealed from the active catalog, even if you don’t own them. The log can include generated cards and won’t show cards they never revealed. Adjust the list, then choose **Save draft**.
+
 ![Match timeline showing both players’ reveals, locations and card abilities alongside the starting deck](docs/screenshots/matches.png)
 
 Enable **match logging** in Matches, restart Origins TCG and finish a game. Records follow the starting card list, so renaming a deck won’t split its results. Win rates count only wins and losses in available logs.
