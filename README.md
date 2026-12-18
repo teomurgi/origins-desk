@@ -124,14 +124,16 @@ If the game uses a different folder, set `ORIGINS_GAME_DIR` to the directory con
 
 ## Releases
 
-GitHub Actions builds and tests both platforms on pushes and pull requests. To publish a version, set the same version in `Cargo.toml`, commit the change, then tag and push that commit:
+GitHub Actions builds and tests both platforms on pushes and pull requests. For a release, update `Cargo.toml` and `Cargo.lock`, then use [git-cliff](https://git-cliff.org/) to prepend the new section to the [changelog](CHANGELOG.md):
 
 ```sh
+git-cliff --unreleased --tag vX.Y.Z --prepend CHANGELOG.md
+# Commit the version and reviewed changelog before tagging.
 git tag -a vX.Y.Z -m "vX.Y.Z"
-git push origin vX.Y.Z
+git push --atomic origin main vX.Y.Z
 ```
 
-The tag must match `Cargo.toml`. When the macOS and Windows builds pass, GitHub creates a release containing both platform ZIPs, each with `origins-desk.exe` or `Origins Desk.app` and `prepare_art.py`, plus `SHA256SUMS.txt`. The first release is `v0.1.0`.
+The tag must match `Cargo.toml` and a `## vX.Y.Z` heading in `CHANGELOG.md`. Once both builds pass, GitHub publishes that section as the release notes alongside the macOS and Windows ZIPs and `SHA256SUMS.txt`. Each ZIP includes the app or executable and `prepare_art.py`.
 
 ## Copyright and fan project notice
 

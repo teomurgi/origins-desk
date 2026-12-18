@@ -166,10 +166,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          notes="$RUNNER_TEMP/notes.md"
+          awk -v tag="$TAG" '/^## / { active = ($2 == tag); next } active' CHANGELOG.md > "$notes"
+          grep -q '[^[:space:]]' "$notes" || { echo "Missing changelog for $TAG" >&2; exit 1; }
           cd release-assets
           sha256sum origins-desk-*.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./* --clobber
+          else
+            gh release create "$TAG" ./* --verify-tag --title "$TAG" --notes-file "$notes"
           fi
-          gh release upload "$TAG" ./* --clobber

@@ -1,0 +1,29 @@
+[changelog]
+header = "# Changelog\n\n"
+body = """
+## {{ version }} ({{ timestamp | date(format="%Y-%m-%d") }})
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group }}
+
+{% for commit in commits -%}
+- {{ commit.message | upper_first }}.{% if commit.body %} {{ commit.body | trim | trim_start_matches(pat="- ") | trim_end_matches(pat=".") }}.{% endif %}
+{% endfor -%}
+{% endfor %}
+{% if previous.version -%}
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/{{ previous.version }}...{{ version }})
+{% endif %}
+"""
+trim = true
+
+[git]
+tag_pattern = "v[0-9].*"
+conventional_commits = true
+filter_unconventional = false
+commit_parsers = [
+    { message = "^feat", group = "Added" },
+    { message = "^fix", group = "Fixed" },
+    { message = "^docs", group = "Documentation" },
+    { message = "^chore\\(release\\)", skip = true },
+    { message = ".*", group = "Other" },
+]
+sort_commits = "oldest"
