@@ -7,14 +7,15 @@ use crate::{
     data::{Collectible, Library},
     filters::{Range, Sort, Stat},
     history::Record,
+    update,
 };
 use iced::{
     Alignment::Center,
-    Color, Element, Fill, Font, Theme, border, color, font,
+    Color, Element, Fill, Font, Length, Theme, border, color, font,
     widget::{
-        Button, Column, Row, Text, button, column, container, horizontal_space, image,
-        overlay::menu, pick_list, progress_bar, responsive, row, scrollable, text, text_input,
-        tooltip, tooltip::Position, vertical_space,
+        Button, Column, Row, Text, button, column, container, horizontal_space, image, mouse_area,
+        opaque, overlay::menu, pick_list, progress_bar, responsive, row, scrollable, stack, text,
+        text_input, tooltip, tooltip::Position, vertical_space,
     },
 };
 use std::borrow::Cow;
@@ -1151,6 +1152,67 @@ fn matches(app: &Desk) -> View<'_> {
         ],
     })
 }
+fn update_modal(release: &update::Release) -> View<'_> {
+    let mut notes = column![].spacing(8);
+    for (i, item) in release.notes.iter().enumerate() {
+        match item {
+            update::Note::Heading(text) => {
+                if i > 0 {
+                    notes = notes.push(vertical_space().height(4));
+                }
+                notes = notes.push(label(text).font(BOLD).color(BRASS));
+            }
+            update::Note::Bullet(text) => {
+                notes = notes.push(
+                    row![note("•").color(BRASS), note(text).width(Fill)]
+                        .spacing(8),
+                );
+            }
+            update::Note::Paragraph(text) => {
+                notes = notes.push(note(text));
+            }
+        }
+    }
+    let header = column![
+        title(format!("Update available: v{}", release.version)),
+        note(format!("You are running v{}", update::current_version())).color(LIGHT),
+    ]
+    .spacing(4);
+    let changelog = container(
+        scrollable(notes.padding(iced::Padding::default().right(8))).height(Length::Shrink),
+    )
+    .max_height(320);
+    let footer = row![
+        tab("Skip this version", Msg::SkipUpdate, false),
+        horizontal_space(),
+        tab("Later", Msg::DismissUpdate, false),
+        primary("Download update", Msg::OpenDownload),
+    ]
+    .spacing(8)
+    .align_y(Center);
+    let card = opaque(
+        container(column![header, line(), changelog, line(), footer].spacing(16))
+            .width(540)
+            .padding(24)
+            .style(|_| container::Style {
+                background: Some(PANEL.into()),
+                border: border::rounded(10).width(1).color(BRASS),
+                ..Default::default()
+            }),
+    );
+    opaque(
+        mouse_area(
+            container(card)
+                .center(Fill)
+                .width(Fill)
+                .height(Fill)
+                .padding(24)
+                .style(|_| container::background(Color::from_rgba(0.0, 0.0, 0.0, 0.72))),
+        )
+        .on_press(Msg::DismissUpdate),
+    )
+}
+
 pub fn view(app: &Desk) -> View<'_> {
     let lib = &app.library;
     let status: View<'_> = if app.art_sync.active {
@@ -1165,7 +1227,7 @@ pub fn view(app: &Desk) -> View<'_> {
     } else {
         note("Local library").color(DIM).into()
     };
-    let nav = row![
+    let mut nav = row![
         title("Origins Desk").width(176),
         navigation("Cards", Page::Collection, app.page),
         navigation("Decks", Page::Decks, app.page),
@@ -1173,15 +1235,25 @@ pub fn view(app: &Desk) -> View<'_> {
         navigation("Matches", Page::Matches, app.page),
         horizontal_space(),
         status,
-        tab(
-            if app.loading { "Reading…" } else { "Refresh" },
-            Msg::Refresh,
-            false
-        )
     ]
     .spacing(6)
     .padding([0, 24])
     .align_y(Center);
+    if let Some(release) = &app.update {
+        nav = nav.push(
+            action(
+                label(format!("Update v{}", release.version)).color(BRASS),
+                Msg::ShowUpdate,
+                true,
+            )
+            .padding([8, 9]),
+        );
+    }
+    nav = nav.push(tab(
+        if app.loading { "Reading…" } else { "Refresh" },
+        Msg::Refresh,
+        false,
+    ));
     let mut body = column![].spacing(12).padding([16, 24]);
     if let Some(e) = &app.error {
         body = body.push(note(e).color(LOSS));
@@ -1219,7 +1291,7 @@ pub fn view(app: &Desk) -> View<'_> {
         Page::Decks => body.push(decks(app)),
         Page::Matches => body.push(matches(app)),
     };
-    container(column![
+    let base: View<'_> = container(column![
         container(nav).style(|_| container::background(PANEL)),
         line(),
         body.width(Fill).height(Fill)
@@ -1227,5 +1299,12 @@ pub fn view(app: &Desk) -> View<'_> {
     .width(Fill)
     .height(Fill)
     .style(|_| container::background(BG))
-    .into()
+    .into();
+    if app.show_update
+        && let Some(release) = &app.update
+    {
+        stack![base, update_modal(release)].into()
+    } else {
+        base
+    }
 }

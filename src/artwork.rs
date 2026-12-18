@@ -53,7 +53,7 @@ pub fn sync(cache: PathBuf, keys: Vec<String>) -> impl Stream<Item = Event> {
             let _ = out.send(Event::Done).await;
             return;
         }
-        let agent = Arc::new(http_agent());
+        let agent = Arc::new(http_agent(REQUEST_TIMEOUT));
         let cache = Arc::new(cache);
         let semaphore = Arc::new(Semaphore::new(WORKERS));
         let (tx, mut rx) = mpsc::channel(WORKERS * 2);
@@ -93,7 +93,7 @@ pub fn sync(cache: PathBuf, keys: Vec<String>) -> impl Stream<Item = Event> {
     })
 }
 
-fn http_agent() -> ureq::Agent {
+pub(crate) fn http_agent(timeout: Duration) -> ureq::Agent {
     // Use ring instead of aws-lc-rs so release builds need no CMake or NASM.
     #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
@@ -102,7 +102,7 @@ fn http_agent() -> ureq::Agent {
         .unversioned_rustls_crypto_provider(provider)
         .build();
     ureq::Agent::config_builder()
-        .timeout_global(Some(REQUEST_TIMEOUT))
+        .timeout_global(Some(timeout))
         .tls_config(tls)
         .build()
         .into()
@@ -495,7 +495,7 @@ mod tests {
         let source = RgbaImage::from_pixel(300, 420, Rgba([90, 140, 200, 255]));
         save_png(&full, &source).unwrap();
 
-        let agent = http_agent();
+        let agent = http_agent(REQUEST_TIMEOUT);
         let files = prepare(&agent, &dir, key).unwrap();
         assert!(files.window.is_file());
         assert!(files.portrait.is_file());

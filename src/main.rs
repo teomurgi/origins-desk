@@ -7,6 +7,7 @@ mod filters;
 mod history;
 mod mcp;
 mod ui;
+mod update;
 
 use builder::{Builder, Edit};
 use data::Library;
@@ -49,7 +50,7 @@ fn main() -> iced::Result {
                     loading: true,
                     ..Desk::default()
                 },
-                load(),
+                Task::batch([load(), Task::perform(update::check(), Msg::UpdateChecked)]),
             )
         })
 }
@@ -91,6 +92,11 @@ enum Msg {
     Loaded(Result<Arc<Library>, String>),
     Art(artwork::Event),
     RetryArt,
+    UpdateChecked(Option<update::Release>),
+    ShowUpdate,
+    DismissUpdate,
+    SkipUpdate,
+    OpenDownload,
     Logging(bool),
     Inspect(tokio::sync::mpsc::Sender<serde_json::Value>),
 }
@@ -109,6 +115,8 @@ struct Desk {
     library: Arc<Library>,
     builder: Builder,
     art_sync: ArtSync,
+    update: Option<update::Release>,
+    show_update: bool,
     deck_copy: Option<Result<(), String>>,
     page: Page,
     query: String,
@@ -164,7 +172,16 @@ impl Desk {
     fn update(&mut self, msg: Msg) -> Task<Msg> {
         if !matches!(
             msg,
-            Msg::Refresh | Msg::AutoRefresh | Msg::Art(_) | Msg::RetryArt | Msg::Inspect(_)
+            Msg::Refresh
+                | Msg::AutoRefresh
+                | Msg::Art(_)
+                | Msg::RetryArt
+                | Msg::UpdateChecked(_)
+                | Msg::ShowUpdate
+                | Msg::DismissUpdate
+                | Msg::SkipUpdate
+                | Msg::OpenDownload
+                | Msg::Inspect(_)
         ) {
             self.deck_copy = None;
         }
@@ -246,6 +263,37 @@ impl Desk {
                 self.art_sync.attempted.clear();
                 self.art_sync.failed = 0;
                 return self.sync_artwork();
+            }
+            Msg::UpdateChecked(release) => {
+                if let Some(release) = release {
+                    self.update = Some(release);
+                    self.show_update = true;
+                }
+                return Task::none();
+            }
+            Msg::ShowUpdate => {
+                if self.update.is_some() {
+                    self.show_update = true;
+                }
+                return Task::none();
+            }
+            Msg::DismissUpdate => {
+                self.show_update = false;
+                return Task::none();
+            }
+            Msg::SkipUpdate => {
+                if let Some(release) = self.update.take() {
+                    let _ = update::skip_version(&release.version);
+                }
+                self.show_update = false;
+                return Task::none();
+            }
+            Msg::OpenDownload => {
+                self.show_update = false;
+                if update::open_download_page().is_err() {
+                    return clipboard::write(update::DOWNLOAD_URL.to_owned());
+                }
+                return Task::none();
             }
             Msg::Logging(on) => {
                 match history::set_logging(&self.library.root, on) {
