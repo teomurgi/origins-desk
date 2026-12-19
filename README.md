@@ -34,7 +34,7 @@ The timeline numbers lanes and spaces from 1. The underlying game log counts fro
 
 Select a match and choose **Build from rival cards** to start a new Builder draft. It takes the first Legendary and up to 12 distinct base cards your rival revealed from the active catalog, even if you don’t own them. The log can include generated cards and won’t show cards they never revealed. Adjust the list, then choose **Save draft**.
 
-![Match timeline showing both players’ reveals, locations and card abilities alongside the starting deck](docs/screenshots/matches.png)
+![Example match filtered to moves, showing both players’ cards changing lanes and spaces](docs/screenshots/matches.png)
 
 Enable **match logging** in Matches, restart Origins TCG and finish a game. Origins Desk saves completed logs locally, including events after the final score, and fills in older timelines when the original logs are still available. Matches without those logs keep their previous details. Records follow the starting card list, so renaming a deck won’t split its results. Win rates count only wins and losses in available logs.
 
