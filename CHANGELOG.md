@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0 (2026-12-19)
+
+### Added
+
+- Record full game timelines with movement, combat and progression details.
+
+### Documentation
+
+- Show card movement filters in the Matches preview.
+
+[Full changelog](https://github.com/teomurgi/origins-desk/compare/v0.4.1...v0.5.0)
 ## v0.4.1 (2026-12-18)
 
 ### Fixed
