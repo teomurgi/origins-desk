@@ -4,7 +4,7 @@ use anyhow::Result;
 use rusqlite::{Connection, OpenFlags};
 use serde::Serialize;
 use serde_json::Value;
-use std::{collections::HashMap, path::PathBuf, sync::OnceLock};
+use std::{borrow::Cow, collections::HashMap, path::PathBuf, sync::OnceLock};
 
 // Keep the full journal out of collection searches and recurring summary reads.
 #[derive(Clone, Debug, Default)]
@@ -29,24 +29,35 @@ impl Recording {
         }
     }
 
-    pub(super) fn inline(input: String) -> Self {
+    pub(crate) fn inline(input: String) -> Self {
         Self {
             source: Source::Inline(input),
             ..Self::default()
         }
     }
+}
 
-    fn read(&self, id: &str, lib: &Library) -> Result<Vec<Event>> {
-        match &self.source {
-            Source::Missing => Ok(vec![]),
-            Source::Inline(input) => timeline(input, lib),
+// A library scan uses one journal. Analytics can stream it without caching UI timelines.
+#[derive(Default)]
+pub(crate) struct RecordingReader(Option<Connection>);
+
+impl RecordingReader {
+    pub fn read<'a>(&mut self, game: &'a Game) -> Result<Option<Cow<'a, str>>> {
+        match &game.recording.source {
+            Source::Missing => Ok(None),
+            Source::Inline(input) => Ok(Some(Cow::Borrowed(input))),
             Source::Stored(path) => {
-                let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-                let input: String =
-                    db.query_row("SELECT jsonl FROM recordings WHERE id=?", [id], |r| {
-                        r.get(0)
-                    })?;
-                timeline(&input, lib)
+                let db = match &self.0 {
+                    Some(db) => db,
+                    None => self.0.insert(Connection::open_with_flags(
+                        path,
+                        OpenFlags::SQLITE_OPEN_READ_ONLY,
+                    )?),
+                };
+                let input = db
+                    .prepare_cached("SELECT jsonl FROM recordings WHERE id=?")?
+                    .query_row([&game.id], |r| r.get(0))?;
+                Ok(Some(Cow::Owned(input)))
             }
         }
     }
@@ -57,8 +68,9 @@ impl Game {
         self.recording
             .timeline
             .get_or_init(|| {
-                self.recording
-                    .read(&self.id, lib)
+                RecordingReader::default()
+                    .read(self)
+                    .and_then(|input| timeline(input.as_deref().unwrap_or_default(), lib))
                     .map_err(|e| e.to_string())
             })
             .as_deref()
@@ -84,8 +96,8 @@ impl Event {
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub(crate) struct Position {
-    lane: u64,
-    space: Option<u64>,
+    pub lane: u64,
+    pub space: Option<u64>,
 }
 
 impl Position {
@@ -190,9 +202,34 @@ fn progression(e: &Value) -> String {
 }
 
 #[derive(Default)]
+pub(crate) struct Positions(HashMap<u64, Position>);
+
+impl Positions {
+    pub fn update(
+        &mut self,
+        kind: &str,
+        id: Option<u64>,
+        raw: &Value,
+    ) -> (Option<Position>, Option<Position>) {
+        let pos = Position::read(raw);
+        let Some(id) = id else { return (None, pos) };
+        let old = match kind {
+            "move" | "kill" | "draw" => self.0.remove(&id),
+            _ => None,
+        };
+        if matches!(kind, "place" | "summon" | "reveal" | "transform" | "move")
+            && let Some(p) = pos
+        {
+            self.0.insert(id, p);
+        }
+        (old, pos)
+    }
+}
+
+#[derive(Default)]
 struct Board {
     names: HashMap<u64, String>,
-    positions: HashMap<u64, Position>,
+    positions: Positions,
     locations: HashMap<u64, String>,
 }
 
@@ -223,9 +260,9 @@ impl Board {
     fn event(&mut self, e: Value, round: u64, local: usize, lib: &Library) -> Event {
         let card = &e["card"];
         let id = card.as_u64().or_else(|| card["id"].as_u64());
-        let pos = Position::read(&e["pos"]);
-        let mut moved_from = None;
         let kind = e["t"].as_str().unwrap_or_default();
+        let (previous, pos) = self.positions.update(kind, id, &e["pos"]);
+        let moved_from = previous.filter(|_| kind == "move");
         let detail = match kind {
             "match" => players(&e, local),
             "phase" => phase(&e, local),
@@ -262,11 +299,6 @@ impl Board {
                         label = format!("{old} became {label}");
                     }
                     label.push_str(&format!(" #{id}"));
-                    if let Some(pos) = pos {
-                        self.positions.insert(id, pos);
-                    } else if kind == "draw" {
-                        self.positions.remove(&id);
-                    }
                 }
                 if let Some(origin) = e["from"].as_str() {
                     label.push_str(&format!(" · {origin}"));
@@ -277,12 +309,6 @@ impl Board {
                 label
             }
             "move" => {
-                if let Some(id) = id {
-                    moved_from = self.positions.remove(&id);
-                    if let Some(pos) = pos {
-                        self.positions.insert(id, pos);
-                    }
-                }
                 format!(
                     "{} · {} to {}",
                     self.entity(card),
@@ -298,7 +324,7 @@ impl Board {
             ),
             "kill" => {
                 let mut label = self.entity(card);
-                if let Some(pos) = id.and_then(|id| self.positions.remove(&id)) {
+                if let Some(pos) = previous {
                     label.push_str(&format!(" · {}", self.position(Some(pos))));
                 }
                 label

@@ -1308,6 +1308,7 @@ kbd {
 }
 
 .s-tool-table td:last-child {
+  overflow-wrap: anywhere;
   color: var(--otcg-mint-link);
   font-family: var(--otcg-font-mono);
   font-size: 0.8rem;

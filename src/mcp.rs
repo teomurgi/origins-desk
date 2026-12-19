@@ -1,3 +1,4 @@
+mod analytics;
 pub(crate) mod live;
 mod query;
 
@@ -139,6 +140,28 @@ struct Matches {
     limit: Option<usize>,
 }
 
+#[derive(
+    Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, serde::Serialize, JsonSchema,
+)]
+#[serde(rename_all = "lowercase")]
+enum Side {
+    You,
+    Rival,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct Analytics {
+    #[serde(flatten)]
+    matches: Matches,
+    /// Restrict card rows to your cards or your rival's. Omit for both, grouped separately.
+    side: Option<Side>,
+    /// Card name or base key substring to report. Unlike card and rival_card, this filters rows, not games.
+    focus: Option<String>,
+    /// Use only the newest N matching games. Offset and limit paginate card rows, not games.
+    last_n: Option<usize>,
+}
+
 fn result(value: Result<Value>) -> CallToolResult {
     match value {
         Ok(v) => CallToolResult::structured(v),
@@ -265,5 +288,29 @@ impl Server {
     )]
     fn get_match(&self, Parameters(args): Parameters<MatchLookup>) -> CallToolResult {
         library(|lib| query::game(lib, args))
+    }
+
+    #[tool(
+        description = "Rank cards by logged damage dealt across matches, including damage taken, hit counts and sample sizes. Unknown sources and targets are reported separately for the whole match selection.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    fn damage_stats(&self, Parameters(args): Parameters<Analytics>) -> CallToolResult {
+        library(|lib| analytics::report(lib, args, analytics::Report::Damage))
+    }
+
+    #[tool(
+        description = "Rank cards by moves across matches. Compare lane changes, moves within a lane and one-based lane routes. Missing positions are not inferred.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    fn movement_stats(&self, Parameters(args): Parameters<Analytics>) -> CallToolResult {
+        library(|lib| analytics::report(lib, args, analytics::Report::Movement))
+    }
+
+    #[tool(
+        description = "Compare your win/loss records when cards were in your starting deck, revealed, drawn, summoned, moved or dealt damage. Each condition counts a match once per card and side. Even for rival cards, wins are yours.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    fn card_performance(&self, Parameters(args): Parameters<Analytics>) -> CallToolResult {
+        library(|lib| analytics::report(lib, args, analytics::Report::Performance))
     }
 }

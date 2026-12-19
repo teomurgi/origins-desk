@@ -109,7 +109,7 @@ Origins Desk includes a read-only [Model Context Protocol](https://modelcontextp
 > Compare my ranked record with this exact deck against games where my opponent revealed Watson. Show the sample sizes.
 
 <details>
-<summary><strong>Connect an MCP client and explore the nine tools</strong></summary>
+<summary><strong>Connect an MCP client and explore the twelve tools</strong></summary>
 
 Configure a **stdio** server with the absolute executable path as the command and `--mcp` as its sole argument. No HTTP port is required.
 
@@ -125,6 +125,13 @@ Configure a **stdio** server with the absolute executable path as the command an
 | Inspect game decks and saved drafts | `search_decks`, `get_deck` |
 | Check a proposed list and generate an import code without saving | `analyze_deck` |
 | Filter by matchup or location and inspect reveals or full event timelines | `search_matches`, `get_match` |
+| Compare damage dealt and taken, including hits for zero damage | `damage_stats` |
+| Count moves within and between lanes and see the routes | `movement_stats` |
+| Compare your record when a card started in your deck, was revealed, drawn, summoned, moved or dealt damage | `card_performance` |
+
+For example, ask “Which of my cards changed lanes most in my last 20 ranked games?” Use `movement_stats` with `{"queue":"Ranked","last_n":20,"side":"you"}`. The three reports accept the same match filters as `search_matches`. `card` selects starting decks and `rival_card` selects rival reveals. `focus` filters the reported card names or keys, not the matches. `offset` and `limit` page the card rows after aggregation.
+
+Reports separate your cards from the rival’s. Wins are always yours, and each card counts once per game for each condition, even with multiple copies. Older summaries still count toward starting lists and reveals. Only full recordings contribute event statistics. Unknown damage sources, targets and movers are reported for the whole match selection, not assigned to a side.
 
 Use the keys and IDs returned by searches for detail lookups. For a full recording, call `get_match` with the match ID and `event_offset: 0`, then follow `events.next_offset`. Filter by `event_type` (such as `move`) or `round`. Event pages include the original game fields and can contain player names.
 

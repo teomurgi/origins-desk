@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
-fn page<T>(
+pub(super) fn page<T>(
     items: &[T],
     offset: Option<usize>,
     limit: Option<usize>,
@@ -26,7 +26,10 @@ fn page<T>(
 }
 
 pub(super) fn record<'a>(games: impl Iterator<Item = &'a Game>) -> Value {
-    let r = Record::from_games(games);
+    record_value(&Record::from_games(games))
+}
+
+pub(super) fn record_value(r: &Record) -> Value {
     let decided = r.wins + r.losses;
     json!({"games":decided+r.other,"wins":r.wins,"losses":r.losses,"other":r.other,
         "win_rate":(decided>0).then(|| r.wins as f64 / decided as f64)})
@@ -201,7 +204,7 @@ fn summary(g: &Game) -> Value {
     json!({"id":g.id,"ended_utc":g.ended,"queue":g.queue,"deck":g.deck,"outcome":g.outcome,"reason":g.reason,"rounds":g.rounds,"event_count":g.event_count})
 }
 
-pub(super) fn matches(lib: &Library, args: Matches) -> Result<Value> {
+pub(super) fn matching_games<'a>(lib: &'a Library, args: Matches) -> Result<Vec<&'a Game>> {
     let list = args
         .deck_id
         .as_deref()
@@ -232,7 +235,13 @@ pub(super) fn matches(lib: &Library, args: Matches) -> Result<Value> {
                     .is_none_or(|q| g.plays.iter().any(|p| !p.mine && matches_card(&p.key, q)))
         })
         .collect();
-    let mut result = page(&games, args.offset, args.limit, |g| summary(g))?;
+    Ok(games)
+}
+
+pub(super) fn matches(lib: &Library, args: Matches) -> Result<Value> {
+    let (offset, limit) = (args.offset, args.limit);
+    let games = matching_games(lib, args)?;
+    let mut result = page(&games, offset, limit, |g| summary(g))?;
     result["record"] = record(games.into_iter());
     Ok(result)
 }

@@ -6,7 +6,7 @@ use serde_json::Value;
 use std::{fs, path::Path};
 
 mod timeline;
-pub(crate) use timeline::{Event, Recording};
+pub(crate) use timeline::{Event, Positions, Recording, RecordingReader};
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct Game {
@@ -75,14 +75,18 @@ impl Record {
     pub fn from_games<'a>(games: impl Iterator<Item = &'a Game>) -> Self {
         let mut r = Record::default();
         for g in games {
-            match g.outcome.as_str() {
-                "Win" => r.wins += 1,
-                "Loss" => r.losses += 1,
-                _ => r.other += 1,
-            }
+            r.add(g);
         }
         r
     }
+    pub(crate) fn add(&mut self, game: &Game) {
+        match game.outcome.as_str() {
+            "Win" => self.wins += 1,
+            "Loss" => self.losses += 1,
+            _ => self.other += 1,
+        }
+    }
+
     pub fn rate(&self) -> String {
         let n = self.wins + self.losses;
         if n == 0 {
@@ -145,7 +149,7 @@ pub fn set_logging(root: &Path, on: bool) -> Result<()> {
     Ok(())
 }
 
-fn key(card: &Value) -> Option<&str> {
+pub(crate) fn key(card: &Value) -> Option<&str> {
     card["base"]
         .as_str()
         .or_else(|| card["key"].as_str())
@@ -153,7 +157,7 @@ fn key(card: &Value) -> Option<&str> {
         .map(base)
 }
 
-fn events(input: &str) -> impl Iterator<Item = serde_json::Result<Value>> + '_ {
+pub(crate) fn events(input: &str) -> impl Iterator<Item = serde_json::Result<Value>> + '_ {
     input
         .trim_start_matches('\u{feff}')
         .lines()
