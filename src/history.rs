@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{fs, path::Path};
 
+mod timeline;
+pub(crate) use timeline::{Event, Recording};
+
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct Game {
     pub id: String,
@@ -18,6 +21,10 @@ pub struct Game {
     pub plays: Vec<Play>,
     #[serde(default)]
     pub locations: Vec<Location>,
+    #[serde(default)]
+    pub event_count: usize,
+    #[serde(skip)]
+    pub recording: Recording,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -146,15 +153,24 @@ fn key(card: &Value) -> Option<&str> {
         .map(base)
 }
 
-fn parse(input: &str) -> Result<Option<Game>> {
-    let mut game = Game::default();
-    let mut seat = None;
-    for line in input
+fn events(input: &str) -> impl Iterator<Item = serde_json::Result<Value>> + '_ {
+    input
         .trim_start_matches('\u{feff}')
         .lines()
         .filter(|l| !l.trim().is_empty())
-    {
-        let e: Value = serde_json::from_str(line)?;
+        .map(serde_json::from_str)
+}
+
+fn parse(input: &str) -> Result<Option<Game>> {
+    let mut game = Game::default();
+    let mut seat = None;
+    for event in events(input) {
+        let e = event?;
+        game.event_count += 1;
+        // The game can append progression and other events after the final score.
+        if !game.ended.is_empty() {
+            continue;
+        }
         let field = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
         match e["t"].as_str().unwrap_or_default() {
             "match" => {
@@ -223,12 +239,11 @@ fn parse(input: &str) -> Result<Option<Game>> {
                 if game.id.is_empty() {
                     game.id = format!("time:{}", game.ended);
                 }
-                return Ok(Some(game));
             }
             _ => {}
         }
     }
-    Ok(None)
+    Ok((!game.ended.is_empty()).then_some(game))
 }
 
 pub fn import(root: &Path, db: &Path) -> Result<(Vec<Game>, usize)> {
@@ -247,7 +262,8 @@ pub(crate) fn snapshot(root: &Path, db: &Path) -> Result<(Vec<Game>, usize)> {
 fn scan(root: &Path, mut conn: Connection, persist: bool) -> Result<(Vec<Game>, usize)> {
     if persist || conn.path().is_none_or(str::is_empty) {
         conn.execute_batch("CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY, ended TEXT NOT NULL, data TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS imported(path TEXT PRIMARY KEY, stamp TEXT NOT NULL);")?;
+            CREATE TABLE IF NOT EXISTS imported(path TEXT PRIMARY KEY, stamp TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS recordings(id TEXT PRIMARY KEY, jsonl TEXT NOT NULL);")?;
     }
     let mut fresh = std::collections::HashMap::new();
     let mut skipped = 0;
@@ -260,8 +276,8 @@ fn scan(root: &Path, mut conn: Connection, persist: bool) -> Result<(Vec<Game>, 
                 continue;
             }
             let meta = path.metadata()?;
-            // Re-import available logs once to backfill locations in older journals.
-            let stamp = format!("v2:{:?}:{}", meta.modified()?, meta.len());
+            // Backfill complete recordings wherever the original log still exists.
+            let stamp = format!("v3:{:?}:{}", meta.modified()?, meta.len());
             let file = path.to_string_lossy();
             if tx
                 .prepare_cached("SELECT 1 FROM imported WHERE path=? AND stamp=?")?
@@ -269,10 +285,11 @@ fn scan(root: &Path, mut conn: Connection, persist: bool) -> Result<(Vec<Game>, 
             {
                 continue;
             }
-            let game = match fs::read_to_string(&path)
-                .map_err(anyhow::Error::from)
-                .and_then(|s| parse(&s))
-            {
+            let Ok(input) = fs::read_to_string(&path) else {
+                skipped += 1;
+                continue;
+            };
+            let mut game = match parse(&input) {
                 Ok(Some(g)) => g,
                 Ok(None) => continue,
                 Err(_) => {
@@ -281,9 +298,14 @@ fn scan(root: &Path, mut conn: Connection, persist: bool) -> Result<(Vec<Game>, 
                 }
             };
             if !persist {
+                game.recording = Recording::inline(input);
                 fresh.insert(game.id.clone(), game);
                 continue;
             }
+            tx.execute(
+                "INSERT OR REPLACE INTO recordings VALUES(?,?)",
+                params![game.id, input],
+            )?;
             tx.execute(
                 "INSERT OR REPLACE INTO games VALUES(?,?,?)",
                 params![game.id, game.ended, serde_json::to_string(&game)?],
@@ -303,6 +325,9 @@ fn scan(root: &Path, mut conn: Connection, persist: bool) -> Result<(Vec<Game>, 
         game.keys.retain(|key| !key.starts_with('H'));
         game.plays.retain(|play| !play.key.starts_with('H'));
         if !fresh.contains_key(&game.id) {
+            if game.event_count > 0 {
+                game.recording = Recording::stored(conn.path().context("Missing journal path")?);
+            }
             games.push(game);
         }
     }
@@ -359,6 +384,45 @@ mod tests {
     }
 
     #[test]
+    fn movements_follow_instances_and_keep_post_match_events() -> Result<()> {
+        let log = r#"{"t":"match","localSeat":1}
+{"t":"phase","round":2,"hand":[4,5],"deck":[19,18],"mana":[1,2],"maxMana":[3,3]}
+{"t":"location","index":1,"name":"Old Mill"}
+{"t":"summon","seat":0,"card":{"id":7,"name":"Bear"},"pos":{"location":0,"space":1}}
+{"t":"reveal","seat":1,"card":{"id":9,"name":"Bear","base":"C1"},"pos":{"location":1,"space":0}}
+{"t":"move","seat":0,"card":7,"pos":{"location":1,"space":2}}
+{"t":"move","seat":0,"card":7,"pos":{"location":1,"space":0}}
+{"t":"transform","card":{"id":7,"name":"Wolf"}}
+{"t":"damage","source":7,"target":9,"amount":3}
+{"t":"kill","seat":0,"card":7}
+{"t":"move","seat":0,"card":7,"pos":{"location":2,"space":0}}
+{"t":"end","utc":"2026-10-10T12:00:00Z","outcome":"Win"}
+{"t":"result","vp":{"before":42,"after":48}}
+{"t":"future","extra":{"foo":true}}"#;
+        let mut game = parse(log)?.unwrap();
+        assert_eq!(game.plays.len(), 1);
+        game.recording = Recording::inline(log.into());
+        let lib = crate::data::Library::default();
+        let rows = game.events(&lib).unwrap();
+        assert_eq!(game.event_count, rows.len());
+        assert!(rows[1].detail.contains("You: Hand 5 · Deck 18 · Mana 2/3"));
+        assert_eq!((rows[5].side, rows[5].round), (Some("Rival"), 2));
+        assert_eq!(
+            rows[5].detail,
+            "Bear #7 · Lane 1, space 2 to Lane 2 (Old Mill), space 3"
+        );
+        assert_eq!(
+            rows[6].detail,
+            "Bear #7 · Lane 2 (Old Mill), space 3 to Lane 2 (Old Mill), space 1"
+        );
+        assert_eq!(rows[8].detail, "Wolf #7 dealt 3 damage to Bear #9");
+        assert!(rows[10].moved_from.is_none());
+        assert!(rows[12].detail.contains("VP 42 to 48"));
+        assert_eq!(rows[13].raw["extra"]["foo"], true);
+        Ok(())
+    }
+
+    #[test]
     fn completed_games_survive_rotation_without_counting_duplicates() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
             "origins-desk-{}-{}",
@@ -399,7 +463,10 @@ mod tests {
         )?;
         fs::write(dir.join("bad.jsonl"), "{")?;
         let preview = root.join("not-created.sqlite3");
-        assert_eq!(snapshot(&root, &preview)?.0.len(), 1);
+        let lib = crate::data::Library::default();
+        let pending = snapshot(&root, &preview)?.0;
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].events(&lib).unwrap()[2].side, Some("Rival"));
         assert!(!preview.exists());
         assert_eq!(snapshot(&root, &db)?.0.len(), 1);
         assert!(import(&root.join("empty"), &db)?.0.is_empty());
@@ -418,6 +485,9 @@ mod tests {
         fs::remove_dir_all(&dir)?;
         assert_eq!(snapshot(&root, &db)?.0[0].deck, "Snipe");
         let saved = import(&root, &db)?.0;
+        let rows = saved[0].events(&lib).unwrap();
+        assert_eq!(rows[2].raw["pos"]["location"], 0);
+        assert_eq!(rows[3].side, Some("You"));
         assert_eq!(Record::from_games(saved.iter()).rate(), "100%");
         assert_eq!(Record::default().rate(), "—");
         fs::remove_dir_all(root)?;

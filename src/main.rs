@@ -98,6 +98,10 @@ enum Msg {
     SkipUpdate,
     OpenDownload,
     Logging(bool),
+    ShowReveals(bool),
+    EventType(Option<String>),
+    EventRound(Option<u64>),
+    EventDetails(usize),
     Inspect(tokio::sync::mpsc::Sender<serde_json::Value>),
 }
 
@@ -125,6 +129,10 @@ struct Desk {
     sort: filters::Sort,
     ranges: [filters::Range; 3],
     list_mode: bool,
+    reveals_only: bool,
+    event_type: Option<String>,
+    event_round: Option<u64>,
+    expanded_event: Option<usize>,
     selected: usize,
     loading: bool,
     error: Option<String>,
@@ -304,10 +312,24 @@ impl Desk {
             }
             Msg::Select(index) => {
                 self.selected = index;
-                return scrollable::snap_to(
-                    scrollable::Id::new("details"),
-                    scrollable::RelativeOffset::START,
-                );
+                self.event_round = None;
+                return self.reset_details();
+            }
+            Msg::ShowReveals(on) => {
+                self.reveals_only = on;
+                return self.reset_details();
+            }
+            Msg::EventType(kind) => {
+                self.event_type = kind;
+                return self.reset_details();
+            }
+            Msg::EventRound(round) => {
+                self.event_round = round;
+                return self.reset_details();
+            }
+            Msg::EventDetails(index) => {
+                self.expanded_event = (self.expanded_event != Some(index)).then_some(index);
+                return Task::none();
             }
             Msg::CopyDeck(index) => match self.library.decks[index].game_code(&self.library) {
                 Ok(code) => {
@@ -379,9 +401,19 @@ impl Desk {
             Msg::Filter(i) => self.filter = i,
         }
         self.selected = usize::MAX;
+        self.event_round = None;
+        self.expanded_event = None;
         Task::batch(["list", "details"].map(|id| {
             scrollable::snap_to(scrollable::Id::new(id), scrollable::RelativeOffset::START)
         }))
+    }
+
+    fn reset_details(&mut self) -> Task<Msg> {
+        self.expanded_event = None;
+        scrollable::snap_to(
+            scrollable::Id::new("details"),
+            scrollable::RelativeOffset::START,
+        )
     }
 
     fn view(&self) -> Element<'_, Msg> {

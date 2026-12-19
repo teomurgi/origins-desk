@@ -1,5 +1,6 @@
 mod builder;
 mod face;
+mod timeline;
 use face::face;
 
 use crate::{
@@ -903,6 +904,9 @@ fn sidebar_layout<'a>(left: Stack<'a>, details: impl Fn(f32) -> Stack<'a> + 'a) 
             "details",
         )
     });
+    sidebar_panel(left, right)
+}
+fn sidebar_panel<'a>(left: Stack<'a>, right: impl Into<View<'a>>) -> View<'a> {
     row![
         left.width(304).height(Fill),
         container(right).width(Fill).height(Fill).style(panel)
@@ -944,7 +948,8 @@ fn play_location(game: &crate::history::Game, index: usize) -> View<'_> {
         .into()
 }
 
-fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
+fn match_info(app: &Desk, i: usize, width: f32) -> Stack<'_> {
+    let lib = &app.library;
     let g = &lib.games[i];
     let panel = column![
         row![
@@ -958,7 +963,55 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
         .spacing(12)
         .align_y(Center)
     ];
-    let mut can_build = false;
+    let can_build = g
+        .plays
+        .iter()
+        .any(|p| !p.mine && lib.card(&p.key).is_some());
+    let meta = row![note(format!("{}   /   {} UTC", g.queue, g.date())).width(Fill)]
+        .spacing(12)
+        .align_y(Center);
+    let meta = if can_build {
+        meta.push(primary(
+            "Build from rival cards",
+            Msg::Build(crate::builder::Edit::FromRival(g.id.clone())),
+        ))
+    } else {
+        meta.push(note("No collectible rival cards revealed.").color(DIM))
+    };
+    let mut panel = panel.push(meta).push(line());
+    if g.event_count == 0 {
+        panel = panel.push(note("Only reveals and deck details remain for this older match."));
+    } else {
+        let header = row![
+            tab("Timeline", Msg::ShowReveals(false), !app.reveals_only),
+            tab("Reveals & deck", Msg::ShowReveals(true), app.reveals_only),
+        ]
+        .spacing(6)
+        .align_y(Center);
+        if !app.reveals_only {
+            match g.events(lib) {
+                Ok(events) => {
+                    let (filters, rows) = timeline::view(app, events);
+                    return panel
+                        .push(header.push(horizontal_space()).push(filters))
+                        .push(scroll(rows, "details"));
+                }
+                Err(e) => {
+                    panel = panel.push(note(format!("Unable to read timeline: {e}")).color(LOSS));
+                }
+            }
+        }
+        panel = panel.push(header);
+    }
+    panel.push(scroll(
+        reveal_list(lib, g, width)
+            .spacing(12)
+            .padding(iced::Padding::default().right(12)),
+        "details",
+    ))
+}
+
+fn reveal_list<'a>(lib: &'a Library, g: &'a crate::history::Game, width: f32) -> Stack<'a> {
     let alongside = width >= 736. && !g.keys.is_empty();
     let show_ability = width >= if alongside { 1040. } else { 720. };
     let mut heading = row![
@@ -980,7 +1033,6 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
     for (index, p) in g.plays.iter().enumerate() {
         let who = if p.mine { "You" } else { "Rival" };
         let card = lib.card(&p.key);
-        can_build |= !p.mine && card.is_some();
         let name = card.map_or(p.key.as_str(), |c| c.name.as_str());
         let mut play = row![
             figure(format!("R{}", p.turn)).width(32),
@@ -1006,20 +1058,8 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
         }
         reveals = reveals.push(play);
     }
-    let meta = row![note(format!("{}   /   {} UTC", g.queue, g.date())).width(Fill)]
-        .spacing(12)
-        .align_y(Center);
-    let meta = if can_build {
-        meta.push(primary(
-            "Build from rival cards",
-            Msg::Build(crate::builder::Edit::FromRival(g.id.clone())),
-        ))
-    } else {
-        meta.push(note("No collectible rival cards revealed.").color(DIM))
-    };
-    let panel = panel.push(meta).push(line());
     if g.keys.is_empty() {
-        return panel.push(reveals);
+        return reveals;
     }
     let mut deck = column![row![
         label("Starting deck").font(BOLD),
@@ -1040,9 +1080,9 @@ fn match_info(lib: &Library, i: usize, width: f32) -> Stack<'_> {
         );
     }
     if alongside {
-        panel.push(row![reveals, deck.width(264)].spacing(32))
+        column![row![reveals, deck.width(264)].spacing(32)]
     } else {
-        panel.push(reveals).push(line()).push(deck)
+        column![reveals, line(), deck]
     }
 }
 fn match_ids(app: &Desk) -> Vec<usize> {
@@ -1142,13 +1182,19 @@ fn matches(app: &Desk) -> View<'_> {
         toggle
     ]
     .spacing(12);
-    sidebar_layout(left, move |width| match chosen {
-        Some(i) => match_info(lib, i, width),
-        None => column![
-            title("No matching games"),
-            note("Try another deck, card, date or queue.")
-        ],
-    })
+    sidebar_panel(
+        left,
+        responsive(move |size| {
+            let details = match chosen {
+                Some(i) => match_info(app, i, size.width),
+                None => column![
+                    title("No matching games"),
+                    note("Try another deck, card, date or queue.")
+                ],
+            };
+            details.spacing(12).width(Fill).padding(16).into()
+        }),
+    )
 }
 fn update_modal(release: &update::Release) -> View<'_> {
     let mut notes = column![].spacing(8);

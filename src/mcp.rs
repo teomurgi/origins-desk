@@ -54,6 +54,21 @@ struct Lookup {
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+struct MatchLookup {
+    /// Exact match ID from search_matches or current_view.
+    id: String,
+    /// Set to 0 for the first page of full events, including raw game fields and player names.
+    event_offset: Option<usize>,
+    /// Events per page, 1–50, default 20. Supplying any event filter includes events.
+    event_limit: Option<usize>,
+    /// Exact logged type, e.g. move, damage, phase, reveal, result.
+    event_type: Option<String>,
+    /// Round number; 0 includes the opening hand and mulligan.
+    round: Option<u64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct CardLookup {
     /// Exact card key from search_cards.
     key: String,
@@ -245,10 +260,10 @@ impl Server {
     }
 
     #[tool(
-        description = "Read one match: starting deck, outcome, all locations and effects, chronological reveals with side, round, lane and location at that point.",
+        description = "Read a match, starting deck, locations and reveals. Set event_offset=0 or event_type for the full timeline. Raw positions are zero-based; descriptions and moved_from are one-based.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
-    fn get_match(&self, Parameters(args): Parameters<Lookup>) -> CallToolResult {
-        library(|lib| query::game(lib, &args.id))
+    fn get_match(&self, Parameters(args): Parameters<MatchLookup>) -> CallToolResult {
+        library(|lib| query::game(lib, args))
     }
 }

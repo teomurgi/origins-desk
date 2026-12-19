@@ -125,6 +125,15 @@ pub(crate) fn snapshot(app: &Desk) -> Value {
         Page::Matches => {
             view["selected_match_id"] = json!(selected.map(|i| &lib.games[i].id));
             view["queue"] = Value::from(["All", "Ranked", "Casual"][app.filter]);
+            if let Some(i) = selected {
+                let timeline = !app.reveals_only && lib.games[i].event_count > 0;
+                view["layout"] = json!(if timeline { "timeline" } else { "reveals" });
+                if timeline {
+                    view["event_type"] = json!(app.event_type);
+                    view["round"] = json!(app.event_round);
+                    view["expanded_event"] = json!(app.expanded_event.map(|i| i + 1));
+                }
+            }
         }
     }
     view

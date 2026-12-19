@@ -1,4 +1,4 @@
-use super::{Cards, Decks, Matches, Range};
+use super::{Cards, Decks, MatchLookup, Matches, Range};
 use crate::{
     builder::{self, Draft},
     data::{Collectible, Deck, Library},
@@ -198,7 +198,7 @@ pub(super) fn deck(lib: &Library, draft: &Draft) -> Value {
 }
 
 fn summary(g: &Game) -> Value {
-    json!({"id":g.id,"ended_utc":g.ended,"queue":g.queue,"deck":g.deck,"outcome":g.outcome,"reason":g.reason,"rounds":g.rounds})
+    json!({"id":g.id,"ended_utc":g.ended,"queue":g.queue,"deck":g.deck,"outcome":g.outcome,"reason":g.reason,"rounds":g.rounds,"event_count":g.event_count})
 }
 
 pub(super) fn matches(lib: &Library, args: Matches) -> Result<Value> {
@@ -237,13 +237,39 @@ pub(super) fn matches(lib: &Library, args: Matches) -> Result<Value> {
     Ok(result)
 }
 
-pub(super) fn game(lib: &Library, id: &str) -> Result<Value> {
+pub(super) fn game(lib: &Library, args: MatchLookup) -> Result<Value> {
     let g = lib
         .games
         .iter()
-        .find(|g| g.id == id)
+        .find(|g| g.id == args.id)
         .context("Unknown match. Use search_matches.")?;
     let mut info = summary(g);
+    if args.event_offset.is_some()
+        || args.event_limit.is_some()
+        || args.event_type.is_some()
+        || args.round.is_some()
+    {
+        let events = g
+            .events(lib)
+            .map_err(|e| anyhow::anyhow!("Cannot read recording: {e}"))?;
+        let filtered: Vec<_> = events
+            .iter()
+            .enumerate()
+            .filter(|(_, event)| {
+                exact(event.kind(), &args.event_type) && args.round.is_none_or(|r| event.round == r)
+            })
+            .collect();
+        info["events"] = page(
+            &filtered,
+            args.event_offset,
+            args.event_limit,
+            |(i, event)| {
+                let mut item = json!(event);
+                item["number"] = json!(i + 1);
+                item
+            },
+        )?;
+    }
     info["starting_deck"] = g
         .keys
         .iter()

@@ -26,13 +26,17 @@ A complete deck has one Legendary and 12 distinct base cards, two copies each. S
 
 ## What happened in lane three?
 
-**Matches** shows each reveal in order, who played it and which location was in that lane. Hover over a location to read its effect. If a location changed mid-game, earlier plays keep the original location. Cards played before a location turned face up are marked **Unrevealed**.
+**Matches → Timeline** shows the full event log for each completed game. Filter by round or event type. Choose **Move** to follow a card between lanes or spaces, **Phase** to compare hand size, deck, mana and towers, or **Result** to see rank and XP changes. Select any event to inspect the original fields, including player names, card variants, timestamps and IDs.
+
+The timeline numbers lanes and spaces from 1. The underlying game log counts from 0. A `#` number identifies an instance in that match, so you can follow two copies of the same card separately. If the game never identifies a damage source or a previous position, the timeline leaves it unknown.
+
+**Reveals & deck** keeps the starting deck and card reveals together. Hover over a location to read its effect. If a location changed mid-game, earlier plays keep the original location. Cards played before a location turned face up are marked **Unrevealed**.
 
 Select a match and choose **Build from rival cards** to start a new Builder draft. It takes the first Legendary and up to 12 distinct base cards your rival revealed from the active catalog, even if you don’t own them. The log can include generated cards and won’t show cards they never revealed. Adjust the list, then choose **Save draft**.
 
 ![Match timeline showing both players’ reveals, locations and card abilities alongside the starting deck](docs/screenshots/matches.png)
 
-Enable **match logging** in Matches, restart Origins TCG and finish a game. Records follow the starting card list, so renaming a deck won’t split its results. Win rates count only wins and losses in available logs.
+Enable **match logging** in Matches, restart Origins TCG and finish a game. Origins Desk saves completed logs locally, including events after the final score, and fills in older timelines when the original logs are still available. Matches without those logs keep their previous details. Records follow the starting card list, so renaming a deck won’t split its results. Win rates count only wins and losses in available logs.
 
 *Screenshots show the native app with example decks and anonymized match dates.*
 
@@ -120,9 +124,11 @@ Configure a **stdio** server with the absolute executable path as the command an
 | Find cards, inspect variants and request artwork | `search_cards`, `get_card` |
 | Inspect game decks and saved drafts | `search_decks`, `get_deck` |
 | Check a proposed list and generate an import code without saving | `analyze_deck` |
-| Filter by matchup or location and inspect individual reveals | `search_matches`, `get_match` |
+| Filter by matchup or location and inspect reveals or full event timelines | `search_matches`, `get_match` |
 
-Use the keys and IDs returned by searches for detail lookups. Only `current_view` needs the desktop app open. Connect clients you trust with your collection, match history and unsaved edits.
+Use the keys and IDs returned by searches for detail lookups. For a full recording, call `get_match` with the match ID and `event_offset: 0`, then follow `events.next_offset`. Filter by `event_type` (such as `move`) or `round`. Event pages include the original game fields and can contain player names.
+
+Only `current_view` needs the desktop app open. Connect clients you trust with your collection, match history and unsaved edits.
 
 </details>
 
