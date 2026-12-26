@@ -50,11 +50,14 @@ jobs:
 
       - name: Import Apple signing certificate
         id: signing
-        if: ${{ secrets.MACOS_CERT_P12 != '' && secrets.MACOS_CERT_PASSWORD != '' }}
         env:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
+          if [ -z "$MACOS_CERT_P12" ] || [ -z "$MACOS_CERT_PASSWORD" ]; then
+            echo "Skipping Developer ID signing (no certificate secrets configured)."
+            exit 0
+          fi
           keychain="$RUNNER_TEMP/build.keychain-db"
           cert_file="$RUNNER_TEMP/developer-id.p12"
           keychain_pw=$(openssl rand -base64 24)
