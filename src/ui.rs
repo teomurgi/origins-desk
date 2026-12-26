@@ -1116,10 +1116,14 @@ pub(crate) fn selection(app: &Desk) -> (usize, Option<usize>) {
 
 fn matches(app: &Desk) -> View<'_> {
     let lib = &app.library;
-    let toggle = if lib.logging {
-        tab("Turn off match logging", Msg::Logging(false), false)
+    let toggle: View<'_> = if app.demo {
+        note("Sample mode · connect your Origins TCG folder to toggle match logging.")
+            .color(DIM)
+            .into()
+    } else if lib.logging {
+        tab("Turn off match logging", Msg::Logging(false), false).into()
     } else {
-        primary("Enable match logging", Msg::Logging(true))
+        primary("Enable match logging", Msg::Logging(true)).into()
     };
     if lib.games.is_empty() {
         let message = if lib.logging {
@@ -1259,7 +1263,9 @@ fn update_modal(release: &update::Release) -> View<'_> {
 
 pub fn view(app: &Desk) -> View<'_> {
     let lib = &app.library;
-    let status: View<'_> = if app.art_sync.active {
+    let status: View<'_> = if app.demo {
+        note("Sample library").color(BRASS).into()
+    } else if app.art_sync.active {
         note(format!(
             "Artwork {}/{}…",
             app.art_sync.done, app.art_sync.total
@@ -1283,6 +1289,17 @@ pub fn view(app: &Desk) -> View<'_> {
     .spacing(6)
     .padding([0, 24])
     .align_y(Center);
+    if crate::macos_access::can_pick_folder() {
+        nav = nav.push(tab(
+            if app.demo {
+                "Connect folder…"
+            } else {
+                "Folder…"
+            },
+            Msg::PickFolder,
+            app.demo,
+        ));
+    }
     if let Some(release) = &app.update {
         nav = nav.push(
             action(
@@ -1299,7 +1316,9 @@ pub fn view(app: &Desk) -> View<'_> {
         false,
     ));
     let mut body = column![].spacing(12).padding([16, 24]);
-    if let Some(e) = &app.error {
+    if let Some(e) = &app.error
+        && !lib.cards.is_empty()
+    {
         body = body.push(note(e).color(LOSS));
     }
     if lib.skipped > 0 {
@@ -1318,19 +1337,44 @@ pub fn view(app: &Desk) -> View<'_> {
         )));
     }
     body = match app.page {
-        Page::Builder => body.push(builder::view(app)),
+        Page::Builder if !lib.cards.is_empty() => body.push(builder::view(app)),
         _ if lib.cards.is_empty() && app.loading => body.push(note("Reading the game catalog…")),
-        _ if lib.cards.is_empty() => body.push(
-            container(
-                column![
-                    title("Library unavailable"),
-                    note("Open your collection in Origins TCG, then refresh the library."),
-                    primary("Refresh library", Msg::Refresh)
-                ]
-                .spacing(12),
+        _ if lib.cards.is_empty() => {
+            let mut actions = row![].spacing(10).align_y(Center);
+            if crate::macos_access::can_pick_folder() {
+                actions = actions.push(primary("Choose Origins TCG folder…", Msg::PickFolder));
+                actions = actions.push(tab("Explore sample data", Msg::LoadSample, false));
+                actions = actions.push(tab("Refresh", Msg::Refresh, false));
+            } else {
+                actions = actions.push(primary("Refresh library", Msg::Refresh));
+                actions = actions.push(tab("Explore sample data", Msg::LoadSample, false));
+            }
+            let mut setup = column![
+                title("Connect your Origins TCG library"),
+                label(
+                    "Open your collection once in Origins TCG so the game caches your cards and decks, then connect the local game data folder."
+                ),
+            ]
+            .spacing(12);
+            if let Some(e) = &app.error {
+                setup = setup.push(note(e).color(LOSS));
+            }
+            setup = setup
+                .push(actions)
+                .push(line())
+                .push(
+                    column![
+                        label("Default game folder").font(BOLD),
+                        figure(crate::macos_access::default_game_folder_hint()),
+                        note("No game installed yet? Use Explore sample data to preview Cards, Decks, Builder and Match Timelines.")
+                    ]
+                    .spacing(4),
+                );
+            body.push(
+                container(container(setup).padding(24).width(560).style(panel)).center(Fill),
             )
-            .center(Fill),
-        ),
+        }
+        Page::Builder => body.push(builder::view(app)),
         Page::Collection => body.push(collection(app)),
         Page::Decks => body.push(decks(app)),
         Page::Matches => body.push(matches(app)),

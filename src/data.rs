@@ -285,7 +285,17 @@ fn game_dir() -> Result<PathBuf> {
         )?
     };
     #[cfg(not(any(windows, target_os = "linux")))]
-    let root = storage_dir()?.with_file_name("io.koingames.originstcg.game");
+    let root = {
+        if let Some(saved) = crate::macos_access::saved_game_dir()? {
+            saved
+        } else if crate::macos_access::is_sandboxed() {
+            anyhow::bail!(
+                "Select your Origins TCG data folder to connect your collection, decks and match history."
+            );
+        } else {
+            storage_dir()?.with_file_name("io.koingames.originstcg.game")
+        }
+    };
     Ok(root)
 }
 

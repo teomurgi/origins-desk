@@ -1,3 +1,5 @@
+#![cfg_attr(feature = "app-store", allow(dead_code))]
+
 use crate::{artwork, data};
 use anyhow::Result;
 use serde::Deserialize;

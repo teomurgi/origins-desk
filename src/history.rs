@@ -165,7 +165,7 @@ pub(crate) fn events(input: &str) -> impl Iterator<Item = serde_json::Result<Val
         .map(serde_json::from_str)
 }
 
-fn parse(input: &str) -> Result<Option<Game>> {
+pub(crate) fn parse(input: &str) -> Result<Option<Game>> {
     let mut game = Game::default();
     let mut seat = None;
     for event in events(input) {

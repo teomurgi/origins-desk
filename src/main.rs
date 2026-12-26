@@ -5,7 +5,9 @@ mod builder;
 mod data;
 mod filters;
 mod history;
+mod macos_access;
 mod mcp;
+mod sample;
 mod ui;
 mod update;
 
@@ -45,12 +47,16 @@ fn main() -> iced::Result {
             ])
         })
         .run_with(|| {
+            #[cfg(feature = "app-store")]
+            let startup = load();
+            #[cfg(not(feature = "app-store"))]
+            let startup = Task::batch([load(), Task::perform(update::check(), Msg::UpdateChecked)]);
             (
                 Desk {
                     loading: true,
                     ..Desk::default()
                 },
-                Task::batch([load(), Task::perform(update::check(), Msg::UpdateChecked)]),
+                startup,
             )
         })
 }
@@ -89,9 +95,12 @@ enum Msg {
     Build(Edit),
     Refresh,
     AutoRefresh,
+    PickFolder,
+    LoadSample,
     Loaded(Result<Arc<Library>, String>),
     Art(artwork::Event),
     RetryArt,
+    #[cfg_attr(feature = "app-store", allow(dead_code))]
     UpdateChecked(Option<update::Release>),
     ShowUpdate,
     DismissUpdate,
@@ -135,6 +144,7 @@ struct Desk {
     expanded_event: Option<usize>,
     selected: usize,
     loading: bool,
+    demo: bool,
     error: Option<String>,
 }
 
@@ -147,7 +157,7 @@ fn load() -> Task<Msg> {
 
 impl Desk {
     fn sync_artwork(&mut self) -> Task<Msg> {
-        if self.art_sync.active {
+        if self.art_sync.active || self.demo {
             return Task::none();
         }
         let keys: Vec<String> = self
@@ -203,20 +213,47 @@ impl Desk {
                 if self.loading {
                     return Task::none();
                 }
+                self.demo = false;
                 self.loading = true;
                 return load();
             }
             Msg::AutoRefresh => {
-                if self.loading {
+                if self.loading || self.demo {
                     return Task::none();
                 }
                 self.loading = true;
                 return load();
             }
+            Msg::PickFolder => {
+                match macos_access::pick_game_folder() {
+                    Ok(Some(_)) => {
+                        self.art_sync.attempted.clear();
+                        self.demo = false;
+                        self.error = None;
+                        self.loading = true;
+                        return load();
+                    }
+                    Ok(None) => {}
+                    Err(e) => self.error = Some(format!("{e:#}")),
+                }
+                return Task::none();
+            }
+            Msg::LoadSample => {
+                self.demo = true;
+                self.loading = false;
+                self.error = None;
+                self.art_sync = ArtSync::default();
+                self.library = Arc::new(sample::library());
+                self.selected = 0;
+                self.event_round = None;
+                self.expanded_event = None;
+                return Task::none();
+            }
             Msg::Loaded(result) => {
                 self.loading = false;
                 match result {
                     Ok(lib) => {
+                        self.demo = false;
                         if self.page == Page::Matches
                             && let Some(game) = self.library.games.get(self.selected)
                         {
@@ -304,6 +341,9 @@ impl Desk {
                 return Task::none();
             }
             Msg::Logging(on) => {
+                if self.demo {
+                    return Task::none();
+                }
                 match history::set_logging(&self.library.root, on) {
                     Ok(()) => return self.update(Msg::Refresh),
                     Err(e) => self.error = Some(format!("{e:#}")),

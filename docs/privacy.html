@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#170c30" />
+    <title>Privacy Policy — Origins Desk</title>
+    <meta
+      name="description"
+      content="Privacy Policy for Origins Desk, an unofficial desktop companion for Origins TCG. All collection, deck, and match data stays on your device."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@500;700&family=Titillium+Web:wght@400;600;700;900&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .privacy-main {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 48px 24px 72px;
+      }
+      .privacy-card {
+        background: var(--otcg-bg-section);
+        border: 1px solid var(--otcg-rule);
+        border-radius: 12px;
+        padding: 36px 32px;
+      }
+      .privacy-card h1 {
+        margin: 0 0 8px;
+        font-family: var(--otcg-font-display);
+        font-size: clamp(2rem, 4vw, 2.6rem);
+        line-height: 1.15;
+      }
+      .privacy-meta {
+        margin: 0 0 28px;
+        color: var(--otcg-text-muted);
+        font-size: 0.95rem;
+      }
+      .privacy-card h2 {
+        margin: 28px 0 10px;
+        font-family: var(--otcg-font-label);
+        font-size: 1.25rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--otcg-teal);
+      }
+      .privacy-card p,
+      .privacy-card li {
+        color: var(--otcg-text-soft);
+      }
+      .privacy-card ul {
+        padding-left: 20px;
+      }
+      .privacy-card code {
+        background: var(--otcg-bg-deep);
+        border: 1px solid var(--otcg-rule);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: 0.9em;
+        color: var(--otcg-text);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="s-header">
+      <div class="s-header__row">
+        <div class="s-header__left">
+          <a class="s-header__logo" href="index.html" aria-label="Origins Desk home">
+            <img class="s-header__logo-mark" src="favicon.svg" alt="" width="30" height="30" />
+            <span class="s-header__logo-text">Origins <span>Desk</span></span>
+          </a>
+          <nav class="s-nav s-nav--row" aria-label="Main">
+            <ul class="s-nav__list">
+              <li><a class="s-nav__link" href="index.html#features">Features</a></li>
+              <li><a class="s-nav__link" href="index.html#download">Download</a></li>
+              <li><a class="s-nav__link" href="index.html#artwork">Artwork</a></li>
+              <li><a class="s-nav__link" href="index.html#mcp">MCP Server</a></li>
+              <li>
+                <a
+                  class="s-nav__link"
+                  href="https://github.com/teomurgi/origins-desk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >GitHub</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="privacy-main">
+      <article class="privacy-card">
+        <h1>Privacy Policy</h1>
+        <p class="privacy-meta">Effective date: December 26, 2026 · Developer: Matteo Murgida</p>
+
+        <p>
+          Origins Desk is an unofficial, fan-made desktop companion for Origins TCG. Your privacy is
+          simple: <strong>Origins Desk does not collect, sell, share, or transmit your personal
+          data.</strong>
+        </p>
+
+        <h2>Data We Collect</h2>
+        <p>
+          None. Origins Desk does not require an account, does not include analytics, advertising
+          SDKs, crash telemetry, or tracking technologies, and does not track you across apps or
+          websites.
+        </p>
+
+        <h2>Local Files on Your Device</h2>
+        <p>
+          All game data read by Origins Desk—including your Origins TCG card catalog, owned card
+          variants, saved decks, match logs, and any local deck drafts or match history you store—is
+          processed and saved exclusively on your device.
+        </p>
+        <ul>
+          <li>
+            On macOS (Mac App Store build), Origins Desk runs inside the Apple App Sandbox and only
+            accesses your Origins TCG data folder after you explicitly choose it in the system
+            folder picker. A security-scoped bookmark is stored locally on your device so you do not
+            have to re-select the folder on every launch.
+          </li>
+          <li>
+            If you enable or disable match logging inside Origins Desk, the app edits only the
+            <code>[MatchLog]</code> section of your local <code>CompanionFiles.ini</code> file.
+          </li>
+        </ul>
+
+        <h2>Network Requests</h2>
+        <p>Origins Desk makes network requests only for the following limited purposes:</p>
+        <ul>
+          <li>
+            <strong>Public card artwork:</strong> When connected to an Origins TCG library, the app
+            downloads public card renders from <code>cdn.origins-tcg.com</code> (and a fallback
+            image from <code>originsmeta.com</code>) and caches them locally. Your collection,
+            decks, player names, and match history are never uploaded. Sample mode makes no network
+            requests.
+          </li>
+          <li>
+            <strong>Release checks (direct downloads only):</strong> Builds distributed directly
+            from GitHub check <code>api.github.com</code> for newer release versions. Mac App Store
+            builds do not perform external update checks.
+          </li>
+        </ul>
+
+        <h2>Optional Local MCP Server</h2>
+        <p>
+          If you explicitly configure a local Model Context Protocol (MCP) client to launch Origins
+          Desk with <code>--mcp</code>, the app provides read-only access to your local library,
+          drafts, and match logs over local standard I/O and local inter-process communication only.
+          Origins Desk itself does not send this data over the internet.
+        </p>
+
+        <h2>Changes &amp; Contact</h2>
+        <p>
+          If this policy is updated, the revised version will be posted on this page with an updated
+          effective date. For questions or support, open an issue at
+          <a
+            href="https://github.com/teomurgi/origins-desk/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >github.com/teomurgi/origins-desk/issues</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer class="s-homefoot">
+      <div class="s-homefoot__inner">
+        <a class="s-header__logo" href="index.html" aria-label="Origins Desk home">
+          <img class="s-header__logo-mark" src="favicon.svg" alt="" width="28" height="28" />
+          <span class="s-header__logo-text">Origins <span>Desk</span></span>
+        </a>
+        <nav aria-label="Footer">
+          <ul class="s-homefoot__links">
+            <li><a class="s-homefoot__link" href="index.html">Home</a></li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Repository</a>
+            </li>
+            <li>
+              <a
+                class="s-homefoot__link"
+                href="https://github.com/teomurgi/origins-desk/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+              >MIT License</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <p class="s-homefoot__legal">
+        Origins Desk is an independent, unofficial fan project and is not affiliated with, sponsored
+        by, or endorsed by Origins TCG or Koin Games.
+      </p>
+    </footer>
+  </body>
+</html>

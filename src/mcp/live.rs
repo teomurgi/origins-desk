@@ -28,11 +28,22 @@ mod transport {
     };
     use tokio::net::{UnixListener, UnixStream};
 
+    fn socket_dir() -> Result<std::path::PathBuf> {
+        let preferred = data::storage_dir()?.join("mcp");
+        // macOS sun_path is capped at 104 bytes; sandboxed containers easily exceed that.
+        let candidate = preferred.join("view.sock");
+        if candidate.as_os_str().len() < 96 {
+            Ok(preferred)
+        } else {
+            Ok(std::env::temp_dir().join("origins-desk-mcp"))
+        }
+    }
+
     pub(super) struct Listener(UnixListener);
 
     impl Listener {
         pub(super) fn bind() -> Result<Self> {
-            let dir = data::storage_dir()?.join("mcp");
+            let dir = socket_dir()?;
             fs::DirBuilder::new()
                 .recursive(true)
                 .mode(0o700)
@@ -62,7 +73,7 @@ mod transport {
     }
 
     pub(super) async fn connect() -> Result<UnixStream> {
-        Ok(UnixStream::connect(data::storage_dir()?.join("mcp/view.sock")).await?)
+        Ok(UnixStream::connect(socket_dir()?.join("view.sock")).await?)
     }
 }
 
