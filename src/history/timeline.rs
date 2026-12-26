@@ -171,7 +171,7 @@ fn phase(e: &Value, local: usize) -> String {
             )
         };
         lines.push(format!(
-            "{who}: Hand {} · Deck {}{mana} · Towers {}",
+            "{who}: Hand {} · Deck {}{mana} · Barriers {}",
             value(&e["hand"][i]),
             value(&e["deck"][i]),
             value(&e["towers"][i])
@@ -331,7 +331,7 @@ impl Board {
             }
             "tower" => {
                 if let Some(id) = id {
-                    self.names.insert(id, "Tower".into());
+                    self.names.insert(id, "Barrier".into());
                 }
                 format!("{} · {} health", self.entity(card), value(&e["health"]))
             }

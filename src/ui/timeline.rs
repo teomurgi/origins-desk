@@ -30,6 +30,9 @@ impl fmt::Display for Kind<'_> {
         let Some(kind) = self.0 else {
             return f.write_str("All events");
         };
+        if kind == "tower" {
+            return f.write_str("Barrier");
+        }
         let mut chars = kind.chars();
         if let Some(first) = chars.next() {
             write!(f, "{}{}", first.to_ascii_uppercase(), chars.as_str())?;
@@ -48,8 +51,10 @@ pub(super) fn view<'a>(app: &'a Desk, events: &'a [Event]) -> (View<'a>, Stack<'
     let rounds = std::iter::once(Round(None))
         .chain(rounds.into_iter().map(|n| Round(Some(n))))
         .collect::<Vec<_>>();
+    let mut sorted_kinds = kinds.into_iter().map(|k| Kind(Some(k))).collect::<Vec<_>>();
+    sorted_kinds.sort_by_key(ToString::to_string);
     let kinds = std::iter::once(Kind(None))
-        .chain(kinds.into_iter().map(|k| Kind(Some(k))))
+        .chain(sorted_kinds)
         .collect::<Vec<_>>();
     let filters = row![
         pick_list(rounds, Some(Round(app.event_round)), |r| Msg::EventRound(

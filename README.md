@@ -26,7 +26,7 @@ A complete deck has one Legendary and 12 distinct base cards, two copies each. S
 
 ## What happened in lane three?
 
-**Matches → Timeline** shows the full event log for each completed game. Filter by round or event type. Choose **Move** to follow a card between lanes or spaces, **Phase** to compare hand size, deck, mana and towers, or **Result** to see rank and XP changes. Select any event to inspect the original fields, including player names, card variants, timestamps and IDs.
+**Matches → Timeline** shows the full event log for each completed game. Filter by round or event type. Choose **Move** to follow a card between lanes or spaces, **Phase** to compare hand size, deck, mana and barriers, or **Result** to see rank and XP changes. Select any event to inspect the original fields, including player names, card variants, timestamps and IDs.
 
 The timeline numbers lanes and spaces from 1. The underlying game log counts from 0. A `#` number identifies an instance in that match, so you can follow two copies of the same card separately. If the game never identifies a damage source or a previous position, the timeline leaves it unknown.
 
