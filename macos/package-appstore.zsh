@@ -26,18 +26,97 @@ if [[ -z "$installer_identity" ]]; then
   installer_identity=$(security find-identity -v -p basic | sed -n 's/.*"\(Mac Installer Distribution: [^"]*\)".*/\1/p' | head -n 1 || true)
 fi
 
-echo "==> Building universal Mac App Store binary (v${version}, build ${build_number}, min macOS ${min_macos})"
-export MACOSX_DEPLOYMENT_TARGET="$min_macos"
-cargo build --locked --release --features app-store --target aarch64-apple-darwin
-cargo build --locked --release --features app-store --target x86_64-apple-darwin
+echo "==> Preparing App Store winit patch (removes private CGS blur APIs)"
+cargo fetch --locked
+winit_ver=$(python3 - <<'PY'
+import tomllib
+with open("Cargo.lock", "rb") as f:
+    lock = tomllib.load(f)
+for pkg in lock["package"]:
+    if pkg["name"] == "winit":
+        print(pkg["version"])
+        break
+PY
+)
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+winit_src=$(ls -d "$cargo_home"/registry/src/*/winit-"$winit_ver" 2>/dev/null | head -n 1 || true)
+if [[ -z "$winit_src" || ! -d "$winit_src" ]]; then
+  echo "Error: Could not find winit-${winit_ver} in $cargo_home/registry/src" >&2
+  exit 1
+fi
 
 mkdir -p "$out_dir"
+patched_winit="$PWD/$out_dir/winit-patched"
+rm -rf "$patched_winit"
+cp -R "$winit_src" "$patched_winit"
+
+python3 - "$patched_winit" <<'PY'
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+
+ffi = root / "src/platform_impl/macos/ffi.rs"
+ffi_text = ffi.read_text()
+old_ffi = """    // Wildly used private APIs; Apple uses them for their Terminal.app.
+    pub fn CGSMainConnectionID() -> *mut AnyObject;
+    pub fn CGSSetWindowBackgroundBlurRadius(
+        connection_id: *mut AnyObject,
+        window_id: NSInteger,
+        radius: i64,
+    ) -> i32;
+"""
+assert old_ffi in ffi_text, "Expected private CGS externs in winit ffi.rs"
+ffi.write_text(ffi_text.replace(old_ffi, ""))
+
+wd = root / "src/platform_impl/macos/window_delegate.rs"
+wd_text = wd.read_text()
+old_blur = """    pub fn set_blur(&self, blur: bool) {
+        // NOTE: in general we want to specify the blur radius, but the choice of 80
+        // should be a reasonable default.
+        let radius = if blur { 80 } else { 0 };
+        let window_number = unsafe { self.window().windowNumber() };
+        unsafe {
+            ffi::CGSSetWindowBackgroundBlurRadius(
+                ffi::CGSMainConnectionID(),
+                window_number,
+                radius,
+            );
+        }
+    }"""
+assert old_blur in wd_text, "Expected set_blur implementation in winit window_delegate.rs"
+wd.write_text(wd_text.replace(old_blur, "    pub fn set_blur(&self, _blur: bool) {}"))
+PY
+
+lock_backup=$(mktemp)
+cp Cargo.lock "$lock_backup"
+trap 'cp "$lock_backup" Cargo.lock && rm -f "$lock_backup"' EXIT
+
+echo "==> Building universal Mac App Store binary (v${version}, build ${build_number}, min macOS ${min_macos})"
+export MACOSX_DEPLOYMENT_TARGET="$min_macos"
+cargo build --release --features app-store \
+  --config "patch.crates-io.winit.path=\"$patched_winit\"" \
+  --target aarch64-apple-darwin
+cargo build --release --features app-store \
+  --config "patch.crates-io.winit.path=\"$patched_winit\"" \
+  --target x86_64-apple-darwin
+
 universal_bin="$out_dir/origins-desk-universal"
 lipo -create \
   target/aarch64-apple-darwin/release/origins-desk \
   target/x86_64-apple-darwin/release/origins-desk \
   -output "$universal_bin"
 chmod +x "$universal_bin"
+
+if nm -u -arch all "$universal_bin" | grep -E "CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius"; then
+  echo "Error: Private CGS API symbols are still linked in $universal_bin!" >&2
+  exit 1
+fi
+if strings "$universal_bin" | grep -E "CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius"; then
+  echo "Error: Private CGS API strings are still present in $universal_bin!" >&2
+  exit 1
+fi
+echo "==> Verified: zero private CGS blur API references in universal binary"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
